@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio</title>
+<meta name="description" content="Projects and work">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#ece6d6; --paper:#f7f3e8; --ink:#16211d; --soft:#4d5a53;
+  --blue:#2140a8; --sage:#c3ccb2; --line:#16211d26;
+  --display:"Anybody","Arial Narrow",system-ui,sans-serif;
+  --body:"Hanken Grotesk",system-ui,sans-serif;
+  --r:22px; --gap:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{background:var(--cream);color:var(--ink);font:17px/1.55 var(--body);overflow-x:hidden}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.dark :focus-visible,.blue :focus-visible{outline-color:var(--paper)}
+.wrap{width:min(1240px,100% - 32px);margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.02}
+h2{font-size:clamp(30px,4.2vw,52px);font-weight:800;font-stretch:115%;letter-spacing:-.015em}
+
+/* Icons: every one is drawn here, and each part that moves has its own class */
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.i *{transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s;transform-box:fill-box;transform-origin:center}
+.hot:hover .go,.hot:focus-visible .go{transform:translate(3px,-3px)}
+.hot:hover .left{transform:translateX(-3px)}
+.hot:hover .right{transform:translateX(3px)}
+.hot:hover .flap{transform:scaleY(-.7) translateY(-7px)}
+.hot:hover .spin{transform:rotate(90deg)}
+.hot:hover .hop{transform:translateY(-4px)}
+.hot:hover .lens{transform:translate(-2px,-2px) scale(1.12)}
+.copy .tick{opacity:0;transform:scale(.3)}
+.copy.done .tick{opacity:1;transform:none}
+.copy.done .sheet{opacity:0;transform:scale(.6)}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700}
+.brand svg{width:34px;height:34px}
+.brand rect{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.brand:hover .a{transform:translate(12px,0)}
+.brand:hover .b{transform:translate(0,12px)}
+.brand:hover .c{transform:translate(-12px,0)}
+.brand:hover .d{transform:translate(0,-12px)}
+nav{display:flex;align-items:center;gap:4px}
+nav a,.pill{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:99px;text-decoration:none;font-weight:500;white-space:nowrap}
+nav a:hover{background:var(--paper)}
+.pill{border:1.5px solid var(--ink)}
+.pill:hover{background:var(--ink);color:var(--paper)}
+kbd{font:700 12px var(--body);border:1.5px solid currentColor;border-radius:5px;padding:0 6px;opacity:.7}
+
+/* Name: letters widen toward the pointer */
+.hero{padding:clamp(20px,5vw,60px) 0 var(--gap)}
+h1{font-size:120px;font-weight:800;white-space:nowrap;line-height:.9;letter-spacing:-.01em;user-select:none;width:max-content}
+h1 span{display:inline-block;font-variation-settings:"wdth" 100,"wght" 800}
+.hint{color:var(--soft);font-size:14px;margin-top:12px}
+
+/* Containers */
+.row{display:grid;grid-template-columns:7fr 5fr;gap:var(--gap);margin-bottom:var(--gap)}
+.box{background:var(--paper);border-radius:var(--r);padding:clamp(22px,3vw,38px);position:relative;min-width:0}
+.box.dark{background:var(--ink);color:var(--paper)}
+.box.blue{background:var(--blue);color:var(--paper)}
+.box.sage{background:var(--sage)}
+.intro{display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.intro p{font-size:clamp(21px,2.3vw,30px);line-height:1.35;max-width:26em}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.pill.solid{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.pill.solid:hover{background:var(--ink);border-color:var(--ink)}
+.me{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.avatar{width:68px;height:68px;border-radius:50%;background:var(--sage);color:var(--ink);display:grid;place-items:center;font:800 24px var(--display);flex:none;object-fit:cover}
+.me h2{font-size:24px;font-stretch:110%}
+.me p{opacity:.72;font-size:15px}
+dl div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:11px 0;border-top:1px solid #f7f3e82b}
+dt{opacity:.62}
+dd{overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.links a,.links button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid #f7f3e855;border-radius:12px;text-decoration:none}
+.links a:hover,.links button:hover{background:var(--paper);color:var(--ink)}
+
+/* Projects */
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding:70px 0 20px}
+.count{color:var(--soft);margin-top:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);font-size:15px;font-weight:500}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.view{display:inline-flex;padding:7px;border:1.5px solid var(--ink);border-radius:10px}
+.view .i rect{transition:width .3s,height .3s,x .3s,y .3s,rx .3s}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.card{background:var(--paper);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;position:relative;transition:background .25s,color .25s}
+.card:hover,.card:focus-within{background:var(--ink);color:var(--paper)}
+.card.wide{grid-column:span 2}
+.art{aspect-ratio:16/10;border-radius:16px;overflow:hidden;display:block}
+.art svg,.art img{width:100%;height:100%;display:block;object-fit:cover}
+.card.wide .art{aspect-ratio:auto;flex:1;min-height:240px;position:relative}
+.card.wide .art>*{position:absolute;inset:0}
+.art .m{transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-origin:200px 125px}
+.card:hover .art .m{transform:rotate(var(--rot)) scale(1.08)}
+.info{padding:18px 16px 12px;display:flex;flex-direction:column;gap:8px}
+.title{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+h3{font-size:25px;font-weight:700;font-stretch:108%;overflow-wrap:anywhere}
+h3 a{text-decoration:none}
+h3 a::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+h3 a:focus-visible{outline:0}
+h3 a:focus-visible::after{outline:3px solid var(--blue);outline-offset:3px}
+.info p{opacity:.78;font-size:16px;max-width:52ch}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.meta span{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid currentColor;opacity:.75}
+.meta a{margin-left:auto;position:relative;z-index:2;display:inline-flex;gap:7px;align-items:center;font-size:14px;font-weight:700;text-decoration:none;padding:4px 0}
+.meta a:hover{text-decoration:underline}
+.soon{font-size:13px;opacity:.6}
+
+.grid.list{grid-template-columns:1fr}
+.list .card,.list .card.wide{grid-column:auto;flex-direction:row;align-items:center}
+.list .art,.list .card.wide .art{width:150px;min-height:0;aspect-ratio:16/10;flex:none}
+.list .info{flex:1;min-width:0;padding:8px 18px}
+
+/* Lower containers */
+.lower{padding-top:70px}
+.box h2.small{font-size:clamp(26px,2.6vw,36px);margin-bottom:12px}
+.box>p{max-width:52ch}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.stack button{display:flex;align-items:baseline;gap:10px;padding:10px 16px;border-radius:14px;background:var(--paper);font-weight:700}
+.stack button:hover{background:var(--ink);color:var(--paper)}
+.stack small{font-weight:400;opacity:.65}
+.stats{display:flex;flex-wrap:wrap;gap:12px 34px;margin:22px 0}
+.stats b{display:block;font:800 34px var(--display);font-stretch:120%;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;opacity:.75}
+.blue .pill{border-color:var(--paper)}
+.blue .pill:hover{background:var(--paper);color:var(--blue)}
+.contact{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.contact h2{margin-bottom:8px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:26px 0 34px;color:var(--soft);font-size:15px}
+
+/* X-ray mode */
+body.xray .box,body.xray .card{outline:2px dashed var(--blue);outline-offset:3px}
+body.xray .box::after,body.xray .card::before{content:attr(data-size);position:absolute;bottom:8px;right:8px;z-index:5;background:var(--blue);color:#fff;font-size:12px;padding:1px 8px;border-radius:6px;outline:1px solid #fff}
+
+/* Search palette */
+dialog{margin:12vh auto auto;width:min(560px,100% - 28px);border:0;border-radius:var(--r);background:var(--paper);color:var(--ink);padding:10px;box-shadow:0 30px 80px #16211d66}
+dialog::backdrop{background:#16211db3}
+dialog input{width:100%;background:var(--cream);border:0;border-radius:14px;padding:14px 16px;font-size:18px}
+#results{max-height:46vh;overflow:auto;margin-top:8px;list-style:none}
+#results a{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:12px;text-decoration:none}
+#results a.on{background:var(--ink);color:var(--paper)}
+#results small{opacity:.65;text-align:right}
+#results .none{padding:14px}
+
+@media (max-width:920px){
+  .row{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav a:not(.pill){display:none}
+}
+@media (max-width:620px){
+  .grid{grid-template-columns:1fr}
+  .card.wide{grid-column:auto}
+  .card.wide .art{flex:none;min-height:0;aspect-ratio:16/10}
+  .list .card,.list .card.wide{flex-direction:column;align-items:stretch}
+  .list .art,.list .card.wide .art{width:100%}
+  kbd,.hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+  <symbol id="s-out" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header>
+    <a class="brand" href="#top" aria-label="Back to top">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+        <rect class="a" x="5" y="5" width="11" height="11" rx="3" fill="#16211d"/>
+        <rect class="b" x="17" y="5" width="11" height="11" rx="5.5" fill="#2140a8"/>
+        <rect class="c" x="17" y="17" width="11" height="11" rx="3" fill="#16211d"/>
+        <rect class="d" x="5" y="17" width="11" height="11" rx="5.5" fill="#8d9b77"/>
+      </svg>
+      <span data-p="name"></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#work">Projects</a>
+      <a href="#toolkit">Toolkit</a>
+      <a href="#contact">Contact</a>
+      <button class="pill hot" id="openSearch">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><g class="lens"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g></svg>
+        Search <kbd>/</kbd>
+      </button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1 id="name"></h1>
+      <p class="hint">Move your pointer across the name.</p>
+    </section>
+
+    <div class="row">
+      <section class="box intro">
+        <p data-p="intro"></p>
+        <div class="actions">
+          <a class="pill solid hot" href="#work">
+            See my projects
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="hop" d="M12 5v14m-6-6 6 6 6-6"/></svg>
+          </a>
+          <a class="pill hot" id="resume" target="_blank" rel="noopener">
+            Read my résumé
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/><path class="hop" d="M9.5 14h6m-6 3h6"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <aside class="box dark" aria-label="My details">
+        <div class="me">
+          <span id="avatar" class="avatar"></span>
+          <div><h2 data-p="name"></h2><p data-p="role"></p></div>
+        </div>
+        <dl id="details"></dl>
+        <div class="links" id="links"></div>
+      </aside>
+    </div>
+
+    <section id="work">
+      <div class="bar">
+        <div><h2>Projects</h2><p class="count" id="count" aria-live="polite"></p></div>
+        <div class="tools">
+          <div class="tools" id="filters" role="group" aria-label="Filter by type"></div>
+          <button class="view" id="view" aria-label="Switch to list view">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/>
+              <rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <div class="row lower">
+      <section class="box sage" id="toolkit">
+        <h2 class="small">Toolkit</h2>
+        <p>Counted from the projects above. Choose one to see where I used it.</p>
+        <div class="stack" id="stack"></div>
+      </section>
+      <section class="box blue">
+        <h2 class="small">This site is a project too</h2>
+        <p>One HTML file with no framework and no build step. Cover drawings and icons are made in code. These numbers are measured in your browser.</p>
+        <div class="stats">
+          <div><b id="nodes">0</b><span>elements on this page</span></div>
+          <div><b id="weight">0</b><span>KB of page markup</span></div>
+          <div><b id="ready">0</b><span>ms until ready</span></div>
+        </div>
+        <button class="pill hot" id="xray" aria-pressed="false">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><rect class="spin" x="9" y="9" width="6" height="6" rx="1"/></svg>
+          <span>Show the layout</span>
+        </button>
+      </section>
+    </div>
+
+    <section class="box dark contact" id="contact">
+      <div>
+        <h2>Have something to build?</h2>
+        <p data-p="pitch"></p>
+      </div>
+      <div class="links">
+        <a class="hot" id="mail">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path class="flap" d="m3.5 7 8.500 7 8.500-7"/></svg>
+          Email me
+        </a>
+        <button class="copy" id="copy">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+            <g class="sheet"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></g>
+            <path class="tick" d="m5 13 5 5 9-11"/>
+          </svg>
+          <span aria-live="polite">Copy email</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Designed and built by <span data-p="name"></span></span>
+    <span>Press <b>/</b> to search, <b>x</b> to see the layout</span>
+  </footer>
+</div>
+
+<dialog id="palette" aria-label="Search projects">
+  <input id="q" type="search" placeholder="Search by name or tool" autocomplete="off" aria-label="Search by name or tool">
+  <ul id="results"></ul>
+</dialog>
+
+<script>
+/* =========================================================
+   1. YOUR DETAILS. Edit the values, leave the names.
+   ========================================================= */
+const PROFILE = {
+  name:     "Your Name",
+  role:     "Web developer",
+  intro:    "I build websites and web apps that load fast, read clearly and hold up on a small phone.",
+  pitch:    "Tell me what you need and when you need it.",
+  email:    "you@example.com",
+  photo:    "",               // image URL or file path; empty shows your initials
+  resume:   "",               // link to your résumé; empty hides the button
+  details: {
+    "Based in":  "City, Country",
+    "Focus":     "Front-end development",
+    "Studying":  "Your course or college",
+    "Status":    "Open to internships and freelance work"
+  },
+  links: [                    // type: "code" or "web"
+    { label: "GitHub",   url: "#", type: "code" },
+    { label: "LinkedIn", url: "#", type: "web"  }
+  ]
+};
+
+/* =========================================================
+   2. YOUR PROJECTS. To add one, copy a { ... } block,
+      paste it on a new line and change the values.
+      The card, cover, filters, search and toolkit update.
+
+      url    where the card goes ("" shows "Link coming soon")
+      repo   optional source code link
+      image  optional screenshot, e.g. "images/shot.png"
+      wide   true makes a large card
+   ========================================================= */
+const PROJECTS = [
+  {
+    title: "Today Skills",
+    about: "A site for online internships, training and professional courses for students.",
+    type:  "Website",
+    tags:  ["HTML", "CSS", "JavaScript"],
+    url: "", repo: "", image: "", wide: true
+  },
+  {
+    title: "This portfolio",
+    about: "A single-file site with generated cover art, keyboard search and a layout inspector.",
+    type:  "Website",
+    tags:  ["HTML", "CSS", "JavaScript", "SVG"],
+    url: "#top", repo: "", image: "", wide: false
+  },
+  {
+    title: "Project three",
+    about: "Say what it does, who it is for and the hardest part you solved.",
+    type:  "App",
+    tags:  ["React", "Vite"],
+    url: "", repo: "", image: "", wide: false
+  },
+  {
+    title: "Project four",
+    about: "One or two plain sentences work best here.",
+    type:  "Tool",
+    tags:  ["Python"],
+    url: "", repo: "", image: "", wide: false
+  },
+  {
+    title: "Project five",
+    about: "Mention a result if you have one, such as users or time saved.",
+    type:  "App",
+    tags:  ["JavaScript", "Node.js"],
+    url: "", repo: "", image: "", wide: false
+  }
+];
+
+/* =========================================================
+   3. Page code. You do not need to edit below this line.
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+};
+const svg = markup => {
+  const t = el("template");
+  t.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${markup}</svg>`;
+  return t.content.firstChild;
+};
+const ICONS = {
+  out:  '<use href="#s-out"/><path class="go" d="M14 4h6v6m0-6-8 8"/>',
+  code: '<path class="left" d="m8 7-5 5 5 5"/><path class="right" d="m16 7 5 5-5 5"/>',
+  web:  '<circle cx="12" cy="12" r="9"/><path class="spin" d="M12 3c-5 5-5 13 0 18 5-5 5-13 0-18"/><path d="M3 12h18"/>'
+};
+const live = u => u && u !== "#";
+const external = a => { if (/^https?:/.test(a.getAttribute("href"))) { a.target = "_blank"; a.rel = "noopener"; } };
+
+/* Details */
+document.title = `${PROFILE.name}, ${PROFILE.role}`;
+document.querySelectorAll("[data-p]").forEach(n => n.textContent = PROFILE[n.dataset.p]);
+const initials = PROFILE.name.split(/\s+/).map(w => w[0]).slice(0, 2).join("");
+if (PROFILE.photo) $("#avatar").replaceWith(el("img", { className: "avatar", src: PROFILE.photo, alt: PROFILE.name }));
+else $("#avatar").textContent = initials;
+for (const [k, v] of Object.entries(PROFILE.details))
+  $("#details").append(el("div", {}, el("dt", { textContent: k }), el("dd", { textContent: v })));
+for (const l of PROFILE.links) {
+  const a = el("a", { className: "hot", href: l.url }, svg(ICONS[l.type] || ICONS.web), l.label);
+  external(a);
+  $("#links").append(a);
+}
+if (PROFILE.resume) $("#resume").href = PROFILE.resume; else $("#resume").remove();
+$("#mail").href = "mailto:" + PROFILE.email;
+$("#copy").onclick = async () => {
+  const b = $("#copy"), label = b.querySelector("span");
+  try {
+    await navigator.clipboard.writeText(PROFILE.email);
+    b.classList.add("done"); label.textContent = "Email copied";
+  } catch { label.textContent = PROFILE.email; }
+  setTimeout(() => { b.classList.remove("done"); label.textContent = "Copy email"; }, 2200);
+};
+
+/* Cover art: the title seeds the drawing, so each project gets its own and keeps it */
+function cover(title, index) {
+  let seed = [...title].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
+  const rand = (a, b) => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0, a + seed / 4294967296 * (b - a));
+  const [bg, fg, hi] = [
+    ["#2140a8", "#f7f3e8", "#c3ccb2"], ["#c3ccb2", "#16211d", "#2140a8"],
+    ["#ded5bd", "#2140a8", "#16211d"], ["#31493c", "#ece6d6", "#a9bbe8"]
+  ][index % 4];
+  let s = "";
+  const kind = index % 4;
+  if (kind === 0) {                       // orbits
+    const cx = rand(130, 270), cy = rand(90, 160);
+    for (let r = 24; r < 300; r += rand(18, 34))
+      s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${fg}" stroke-width="${rand(1, 4)}" stroke-dasharray="${rand(60, 500)} ${rand(10, 90)}"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="14" fill="${hi}"/>`;
+  } else if (kind === 1) {                // modules
+    for (let x = 0; x < 8; x++) for (let y = 0; y < 5; y++) {
+      const p = rand(0, 1), X = x * 50, Y = y * 50, c = rand(0, 1) > .8 ? hi : fg;
+      if (p < .28) s += `<path d="M${X} ${Y}h50a50 50 0 0 1-50 50z" fill="${c}"/>`;
+      else if (p < .48) s += `<circle cx="${X + 25}" cy="${Y + 25}" r="20" fill="${c}"/>`;
+      else if (p < .62) s += `<path d="M${X} ${Y + 50}a50 50 0 0 1 50-50v50z" fill="${c}"/>`;
+    }
+  } else if (kind === 2) {                // contour lines
+    const a = rand(10, 30), f = rand(50, 90), o = rand(0, 6);
+    for (let y = -20; y < 290; y += 15) {
+      let d = "";
+      for (let x = -20; x <= 420; x += 10) d += `${d ? "L" : "M"}${x} ${(y + Math.sin(x / f + o + y / 70) * a).toFixed(1)}`;
+      s += `<path d="${d}" fill="none" stroke="${y % 90 === 40 ? hi : fg}" stroke-width="2.5"/>`;
+    }
+  } else {                                // network
+    const pts = Array.from({ length: 16 }, () => [rand(20, 380), rand(20, 230)]);
+    pts.forEach(([x, y], i) => pts.slice(i + 1).forEach(([u, v]) => {
+      if (Math.hypot(x - u, y - v) < 130) s += `<path d="M${x} ${y}L${u} ${v}" stroke="${fg}" stroke-width="1.2" opacity=".55"/>`;
+    }));
+    pts.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="${rand(3, 11)}" fill="${i % 5 ? fg : hi}"/>`);
+  }
+  return `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:${bg};--rot:${rand(-7, 7)}deg"><g class="m">${s}</g></svg>`;
+}
+
+/* Cards */
+const cards = PROJECTS.map((p, i) => {
+  const art = el("div", { className: "art" });
+  if (p.image) art.append(el("img", { src: p.image, alt: "", loading: "lazy" }));
+  else art.innerHTML = cover(p.title, i);
+
+  const name = p.url ? el("a", { href: p.url, textContent: p.title }) : document.createTextNode(p.title);
+  if (p.url) external(name);
+  const head = el("div", { className: "title" }, el("h3", {}, name));
+  if (p.url) head.append(svg(ICONS.out));
+
+  const meta = el("div", { className: "meta" }, ...p.tags.map(t => el("span", { textContent: t })));
+  if (live(p.repo)) {
+    const code = el("a", { className: "hot", href: p.repo }, svg(ICONS.code), "Source code");
+    external(code);
+    meta.append(code);
+  }
+  const info = el("div", { className: "info" }, head, el("p", { textContent: p.about }), meta);
+  if (!p.url) info.append(el("span", { className: "soon", textContent: "Link coming soon" }));
+  const card = el("article", { className: "card" + (p.wide ? " wide" : "") + (p.url ? " hot" : "") }, art, info);
+  $("#grid").append(card);
+  return card;
+});
+
+/* Lay cards out row by row, stretching one where needed so no row has a gap */
+function fillRow() {
+  cards.forEach((c, i) => { c.style.gridColumn = ""; c.classList.toggle("wide", !!PROJECTS[i].wide); });
+  const cols = getComputedStyle($("#grid")).gridTemplateColumns.split(" ").length;
+  if (cols < 2) return;
+  let room = cols, prev, span;
+  const stretch = () => {
+    prev.classList.add("wide");
+    prev.style.gridColumn = `span ${span + room}`;
+  };
+  for (const c of cards.filter(c => !c.hidden)) {
+    const size = c.classList.contains("wide") ? 2 : 1;
+    if (size > room) { stretch(); room = cols; }
+    room -= size;
+    prev = c; span = size;
+    if (!room) room = cols;
+  }
+  if (prev && room < cols) stretch();
+}
+addEventListener("resize", fillRow);
+
+/* Filtering by type (chips) or tool (toolkit) */
+function show(value, key = "type") {
+  let n = 0;
+  PROJECTS.forEach((p, i) => {
+    const match = value === "All" || (key === "type" ? p.type === value : p.tags.includes(value));
+    cards[i].hidden = !match;
+    cards[i].style.display = match ? "" : "none";
+    n += match;
+  });
+  $("#count").textContent = `${n} ${n === 1 ? "project" : "projects"}` + (key === "tag" ? ` using ${value}` : "");
+  fillRow();
+  document.querySelectorAll("#filters .chip").forEach(c => c.setAttribute("aria-pressed", key === "type" && c.textContent === value));
+  if (key === "tag") document.querySelector('#filters .chip').setAttribute("aria-pressed", false);
+}
+for (const t of ["All", ...new Set(PROJECTS.map(p => p.type))])
+  $("#filters").append(el("button", { className: "chip", textContent: t, onclick: () => show(t) }));
+
+const tally = {};
+PROJECTS.flatMap(p => p.tags).forEach(t => tally[t] = (tally[t] || 0) + 1);
+for (const [tag, n] of Object.entries(tally).sort((a, b) => b[1] - a[1])) {
+  $("#stack").append(el("button", {
+    onclick: () => { show(tag, "tag"); $("#work").scrollIntoView(); }
+  }, tag, el("small", { textContent: n === 1 ? "1 project" : n + " projects" })));
+}
+show("All");
+
+/* Grid / list switch; the icon's squares stretch into rows */
+$("#view").onclick = () => {
+  const list = $("#grid").classList.toggle("list");
+  fillRow();
+  $("#view").setAttribute("aria-label", list ? "Switch to grid view" : "Switch to list view");
+  $("#view").querySelectorAll("rect").forEach((r, i) => {
+    const a = list ? { x: 4, y: 4 + i * 4.8, width: 16, height: 2, rx: 1 }
+                   : { x: i % 2 ? 14 : 4, y: i > 1 ? 14 : 4, width: 6, height: 6, rx: 1.5 };
+    for (const k in a) r.setAttribute(k, a[k]);
+  });
+};
+
+/* The name: letters near the pointer widen, the rest narrow to make room */
+const h1 = $("#name");
+h1.setAttribute("aria-label", PROFILE.name);
+const letters = [];
+PROFILE.name.split(" ").forEach((word, i) => {
+  if (i) h1.append(" ");
+  for (const c of word) {
+    const s = el("span", { textContent: c, ariaHidden: "true" });
+    letters.push(s); h1.append(s);
+  }
+});
+const setLetter = (s, w, g) => s.style.fontVariationSettings = `"wdth" ${w.toFixed(1)},"wght" ${g.toFixed(0)}`;
+function fit() {
+  letters.forEach(s => setLetter(s, 100, 800));
+  h1.style.fontSize = "100px";
+  const room = h1.parentElement.clientWidth;
+  h1.style.fontSize = Math.min(250, 100 * room / h1.offsetWidth * .97) + "px";
+}
+function reach(x) {
+  const near = letters.map(s => { const r = s.getBoundingClientRect(); return Math.exp(-(((x - r.x - r.width / 2) / (r.width * 1.3)) ** 2)); });
+  const avg = near.reduce((a, b) => a + b, 0) / near.length;
+  letters.forEach((s, i) => setLetter(s, 100 + (near[i] - avg) * 50, 700 + near[i] * 200 - (1 - near[i]) * 350 * Math.min(1, avg * 4)));
+  const room = h1.parentElement.clientWidth;
+  h1.style.transform = h1.offsetWidth > room ? `scaleX(${room / h1.offsetWidth})` : "";
+  h1.style.transformOrigin = "left";
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  h1.parentElement.addEventListener("pointermove", e => reach(e.clientX));
+  h1.parentElement.addEventListener("pointerleave", () => { h1.style.transform = ""; letters.forEach(s => setLetter(s, 100, 800)); });
+}
+document.fonts.ready.then(fit);
+addEventListener("resize", fit);
+fit();
+
+/* Search */
+const dlg = $("#palette"), q = $("#q"), results = $("#results");
+let picked = 0;
+function search() {
+  const term = q.value.trim().toLowerCase();
+  const hits = PROJECTS.filter(p => [p.title, p.type, ...p.tags].join(" ").toLowerCase().includes(term));
+  results.replaceChildren(...hits.map(p => {
+    const a = el("a", { href: p.url || "#work" }, el("b", { textContent: p.title }), el("small", { textContent: p.tags.join(", ") }));
+    if (p.url) external(a);
+    a.onclick = () => dlg.close();
+    return el("li", {}, a);
+  }));
+  if (!hits.length) results.append(el("li", { className: "none", textContent: "No project matches. Try a tool name such as React." }));
+  picked = 0; mark();
+}
+function mark() {
+  results.querySelectorAll("a").forEach((a, i) => { a.classList.toggle("on", i === picked); if (i === picked) a.scrollIntoView({ block: "nearest" }); });
+}
+const openSearch = () => { q.value = ""; search(); dlg.showModal(); q.focus(); };
+$("#openSearch").onclick = openSearch;
+q.oninput = search;
+q.onkeydown = e => {
+  const rows = results.querySelectorAll("a");
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    picked = (picked + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % (rows.length || 1);
+    mark();
+  }
+  if (e.key === "Enter") { e.preventDefault(); rows[picked]?.click(); }
+};
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+
+/* Layout inspector */
+function measure() {
+  document.querySelectorAll(".box,.card").forEach(n => n.dataset.size = `${n.offsetWidth} × ${n.offsetHeight}`);
+}
+function xray() {
+  const on = document.body.classList.toggle("xray");
+  $("#xray").setAttribute("aria-pressed", on);
+  $("#xray span").textContent = on ? "Hide the layout" : "Show the layout";
+  measure();
+}
+$("#xray").onclick = xray;
+addEventListener("resize", measure);
+addEventListener("keydown", e => {
+  if (dlg.open || e.target.matches("input,textarea")) return;
+  if (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key === "k")) { e.preventDefault(); openSearch(); }
+  else if (e.key === "x" && !e.ctrlKey && !e.metaKey && !e.altKey) xray();
+});
+
+/* Live page numbers */
+addEventListener("load", () => {
+  $("#nodes").textContent = document.getElementsByTagName("*").length;
+  $("#weight").textContent = Math.round(new Blob([document.documentElement.outerHTML]).size / 1024);
+  $("#ready").textContent = Math.round(performance.now());
+});
+</script>
+</body>
+</html>
