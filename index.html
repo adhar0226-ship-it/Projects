@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio</title>
+<meta name="description" content="Selected projects, built by hand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1ead8; --sheet:#f8f3e6; --ink:#17211c; --soft:#55604f;
+  --line:#cfc5a9; --blue:#1d3c9e; --moss:#2f5d46;
+  --display:"Anybody","Arial Narrow",sans-serif;
+  --body:"Schibsted Grotesk",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:var(--sheet)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+h1,h2,h3{font-family:var(--display);line-height:1.02}
+h2{font-size:clamp(2.2rem,5vw,3.6rem);font-variation-settings:"wdth" 125,"wght" 750;margin:112px 0 28px}
+h3{font-size:clamp(1.6rem,3vw,2.3rem);font-variation-settings:"wdth" 112,"wght" 750}
+p{max-width:62ch}
+.muted{color:var(--soft)}
+
+/* bar */
+header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:24px;min-height:68px}
+.brand{font:800 1.15rem var(--display);font-variation-settings:"wdth" 130;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:22px}
+nav a{text-decoration:none;font-weight:500;padding:4px 0;background:linear-gradient(var(--ink),var(--ink)) left bottom/0 2px no-repeat;transition:background-size .25s}
+nav a:hover{background-size:100% 2px}
+.btn{display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--ink);background:transparent;border-radius:8px;padding:9px 16px;font-weight:600;text-decoration:none;transition:background .18s,color .18s,transform .1s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn:active{transform:translateY(2px)}
+.btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--sheet)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:var(--blue);border-color:var(--blue)}
+kbd{font:600 .72rem var(--body);border:1px solid currentColor;border-radius:4px;padding:1px 6px;opacity:.7}
+
+/* icons */
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;overflow:visible}
+.i *{transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:center}
+:hover>.i-search .lens{transform:translate(2px,2px)}
+:hover>.i-inspect .c1{transform:translate(-2px,-2px)}
+:hover>.i-inspect .c2{transform:translate(2px,2px)}
+:hover>.i-inspect .dot{transform:scale(2)}
+:hover>.i-down .head{transform:translateY(3px)}
+:hover>.i-out .head{transform:translate(3px,-3px)}
+:hover>.i-copy .front{transform:translate(2px,2px)}
+.done>.i-copy .front{transform:rotate(90deg)}
+
+/* hero */
+.hero{margin-top:28px;background:var(--sheet);border:1.5px solid var(--ink);border-radius:20px;overflow:hidden}
+.name{padding:clamp(24px,5vw,64px) 24px 16px;touch-action:pan-y;cursor:crosshair;user-select:none}
+.name .ln{display:block;white-space:nowrap;text-align:center;line-height:.9;text-transform:uppercase}
+.name .ln span{display:inline-block;font-family:var(--display);font-variation-settings:"wdth" 100,"wght" 800}
+.hero-foot{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;border-top:1.5px solid var(--ink);padding:28px clamp(20px,4vw,48px)}
+.hero-foot p{font-size:clamp(1.15rem,2vw,1.45rem);line-height:1.45;max-width:34ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+
+/* projects */
+.projects{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+.card{grid-column:span 6;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card.wide{grid-column:span 12;display:grid;grid-template-columns:5fr 7fr}
+.text{padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+.tags li{font-size:.85rem;border:1px solid var(--line);border-radius:99px;padding:2px 12px}
+.demo{background:var(--ink);color:var(--paper);padding:18px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:340px}
+.demo .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo button{background:transparent;border:1px solid #f1ead855;border-radius:6px;padding:5px 12px;font-size:.85rem}
+.demo button[aria-pressed="true"],.demo button:hover{background:var(--paper);color:var(--ink)}
+.demo output{margin-left:auto;font-size:.85rem;font-variant-numeric:tabular-nums;opacity:.75}
+.demo canvas{width:100%;flex:1;min-height:250px;display:block;touch-action:none;cursor:crosshair}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start}
+.tile{background:var(--paper);color:var(--ink);border-radius:10px;padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;font-weight:600;line-height:1.3;transition:opacity .3s,transform .3s}
+.tile .i{width:30px;height:30px;color:var(--blue)}
+.tile.off{opacity:.18;transform:scale(.95)}
+
+/* toolkit */
+.tools{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border:1.5px solid var(--ink);border-radius:16px;overflow:hidden;gap:1.5px;background:var(--ink)}
+.tools li{background:var(--paper);padding:24px;transition:background .2s}
+.tools li:hover{background:var(--sheet)}
+.tools .i{width:44px;height:44px;margin-bottom:18px;color:var(--moss)}
+.tools li:hover .i *{transform:rotate(90deg)}
+.tools strong{display:block;font:750 1.35rem var(--display);font-variation-settings:"wdth" 110}
+
+/* details */
+.details{background:var(--blue);color:var(--sheet);border-radius:20px;margin-top:112px;padding:clamp(24px,5vw,56px);display:grid;grid-template-columns:4fr 8fr;gap:40px}
+.details h2{margin:0 0 16px}
+.details dl{border-top:1px solid #f8f3e655}
+.details dl div{display:grid;grid-template-columns:160px 1fr auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #f8f3e655}
+.details dt{opacity:.75}
+.details dd{font-weight:600;overflow-wrap:anywhere}
+.details .btn{border-color:var(--sheet);padding:5px 12px;font-size:.85rem}
+.details .btn:hover{background:var(--sheet);color:var(--blue)}
+.details :focus-visible{outline-color:var(--sheet)}
+
+.contact{text-align:center;padding:112px 0 80px}
+.contact h2{margin:0 0 20px;font-size:clamp(2.4rem,8vw,6rem)}
+.contact p{margin:0 auto 28px}
+.contact .actions{justify-content:center}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;font-variant-numeric:tabular-nums}
+
+/* command palette */
+dialog{width:min(520px,100% - 32px);margin:14vh auto auto;border:1.5px solid var(--ink);border-radius:14px;background:var(--sheet);color:var(--ink);box-shadow:8px 8px 0 var(--ink)}
+dialog::backdrop{background:#17211c80}
+dialog input{width:100%;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font:500 1.1rem var(--body);color:var(--ink);padding:18px}
+dialog input:focus{outline:0;border-bottom-color:var(--blue)}
+dialog ul{list-style:none;padding:8px;max-height:46vh;overflow:auto}
+dialog li{padding:10px 12px;border-radius:8px;cursor:pointer}
+dialog li[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+
+/* inspect mode */
+.inspect [data-box]{outline:1.5px dashed var(--blue);outline-offset:3px;position:relative}
+.inspect [data-box]::after{content:attr(data-box) "  " attr(data-size);position:absolute;top:0;right:0;background:var(--blue);color:#fff;font:600 11px/1.6 var(--body);padding:0 8px;pointer-events:none;z-index:5;white-space:pre}
+.guide{position:fixed;pointer-events:none;background:var(--blue);z-index:30;display:none}
+#gx{left:0;right:0;height:1px;top:0}#gy{top:0;bottom:0;width:1px;left:0}
+#coord{background:var(--blue);color:#fff;font:600 11px/1.6 var(--body);padding:0 8px;font-variant-numeric:tabular-nums}
+.inspect .guide{display:block}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:8px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+
+@media (max-width:860px){
+  nav{display:none}
+  .card,.card.wide{grid-column:span 12}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .card.wide{display:flex}
+  .details{grid-template-columns:1fr}
+  .details dl div{grid-template-columns:1fr auto;gap:2px 12px}
+  .details dt{grid-column:1/-1}
+  .bar{gap:10px}.bar .btn span,.bar kbd{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<!-- You opened the source. Good. No frameworks, no libraries, no build step. -->
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-search" viewBox="0 0 24 24"><g class="lens"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/></g></symbol>
+  <symbol id="s-courses" viewBox="0 0 24 24"><path d="M3 5h7l2 2 2-2h7v13h-7l-2 2-2-2H3zM12 7v13"/></symbol>
+  <symbol id="s-intern" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM8 8V4h8v4M3 13h18"/></symbol>
+  <symbol id="s-folio" viewBox="0 0 24 24"><path d="M3 3h11v11H3zM10 10h11v11H10z"/></symbol>
+  <symbol id="s-repo" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.500v9M18 9.500c0 5-6 4-11 7"/></symbol>
+  <symbol id="s-idea" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></symbol>
+  <symbol id="s-extra" viewBox="0 0 24 24"><path d="M12 3 21 8l-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" data-field="name"></a>
+    <nav aria-label="Sections"><a href="#work">Projects</a><a href="#toolkit">Toolkit</a><a href="#details">Details</a><a href="#contact">Contact</a></nav>
+    <button class="btn" id="openCmd" aria-label="Open command menu">
+      <svg class="i i-search" viewBox="0 0 24 24"><g class="lens"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 20 20"/></g></svg>
+      <span>Search</span><kbd>Ctrl K</kbd>
+    </button>
+    <button class="btn" id="inspectBtn" aria-pressed="false" aria-label="Inspect the layout">
+      <svg class="i i-inspect" viewBox="0 0 24 24"><path class="c1" d="M4 9V4h5"/><path class="c2" d="M20 15v5h-5"/><circle class="dot" cx="12" cy="12" r="2"/></svg>
+      <span>Inspect</span><kbd>X</kbd>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero" data-box="section.hero">
+    <h1 class="name" id="name" data-box="h1.name"></h1>
+    <div class="hero-foot" data-box="div.intro">
+      <p data-field="intro"></p>
+      <div class="actions">
+        <a class="btn solid" href="#work">See the projects
+          <svg class="i i-down" viewBox="0 0 24 24"><path class="head" d="M12 4v14M6 13l6 6 6-6"/></svg></a>
+        <a class="btn" href="#details">My details</a>
+      </div>
+    </div>
+  </section>
+
+  <h2 id="work">Projects</h2>
+  <div class="projects" id="projects"></div>
+
+  <h2 id="toolkit">Toolkit</h2>
+  <ul class="tools" id="tools" data-box="ul.toolkit"></ul>
+
+  <section class="details" id="details" data-box="section.details">
+    <div>
+      <h2>Details</h2>
+      <p>Everything a recruiter or collaborator needs, in one place.</p>
+    </div>
+    <dl id="facts"></dl>
+  </section>
+
+  <section class="contact" id="contact" data-box="section.contact">
+    <h2>Let's build it.</h2>
+    <p class="muted">Have a project, an internship or a hard bug? Send me a note.</p>
+    <div class="actions">
+      <a class="btn solid" id="mail">Write an email
+        <svg class="i i-out" viewBox="0 0 24 24"><path d="M6 18 17 7"/><path class="head" d="M9 6h9v9"/></svg></a>
+      <button class="btn" data-copy="email">Copy address
+        <svg class="i i-copy" viewBox="0 0 24 24"><path d="M5 15V5h10"/><path class="front" d="M9 9h10v10H9z"/></svg></button>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Hand-written HTML, CSS and JavaScript. Zero libraries.</span><span id="stats"></span></div></footer>
+
+<dialog id="cmd" aria-label="Command menu">
+  <input id="q" placeholder="Type a command or section" autocomplete="off" aria-controls="list">
+  <ul id="list" role="listbox"></ul>
+</dialog>
+<div class="guide" id="gx"></div><div class="guide" id="gy"></div><div class="guide" id="coord"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============ EDIT ONLY THIS BLOCK ============ */
+const ME = {
+  name: "Your Name",
+  intro: "I build websites that feel considered, from the first pixel to the last event listener.",
+  email: "you@example.com",
+  facts: [
+    ["Role", "Your role, e.g. Front-end developer"],
+    ["Based in", "Your city, country"],
+    ["Education", "Your degree and college"],
+    ["Email", "you@example.com", "email"],
+    ["GitHub", "github.com/your-username"],
+    ["LinkedIn", "linkedin.com/in/your-username"],
+    ["Availability", "Open to internships and freelance work"]
+  ],
+  tools: [
+    ["HTML", "Semantic, accessible structure"],
+    ["CSS", "Layout, motion and type"],
+    ["JavaScript", "Interaction without the weight"],
+    ["React", "Reusable components"],
+    ["Vite", "Fast builds and tooling"]
+  ],
+  projects: [
+    { title:"Today Skills", demo:"tiles", wide:true, link:"",
+      text:"A website for an organization offering online internships, technical training and professional courses to students. Built as plain HTML, CSS and JavaScript pages. In progress.",
+      tags:["HTML","CSS","JavaScript"] },
+    { title:"Second project", demo:"path", link:"",
+      text:"Replace this with the problem you solved and what you built. The demo is a working path search: draw walls, then run it.",
+      tags:["Sample slot"] },
+    { title:"Third project", demo:"cloth", link:"",
+      text:"Replace this with your own summary. The demo is a cloth simulation: drag it around.",
+      tags:["Sample slot"] },
+    { title:"Fourth project", demo:"sort", wide:true, link:"",
+      text:"Replace this with your own summary. The demo races your eyes against two sorting algorithms.",
+      tags:["Sample slot"] }
+  ]
+};
+/* ============================================== */
+
+const $ = (s, r=document) => r.querySelector(s);
+const el = (tag, props={}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+document.title = ME.name + " | Portfolio";
+document.querySelectorAll("[data-field]").forEach(n => n.textContent = ME[n.dataset.field]);
+$("#mail").href = "mailto:" + ME.email;
+
+/* ---------- copy ---------- */
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),2000); }
+function copy(text, btn){
+  if(!navigator.clipboard) return toast("Copy failed. Address: " + text);
+  navigator.clipboard.writeText(text).then(()=>{ toast("Copied " + text); btn && btn.classList.add("done"); setTimeout(()=>btn && btn.classList.remove("done"),1200); },
+    ()=>toast("Copy failed. Address: " + text));
+}
+document.querySelectorAll('[data-copy="email"]').forEach(b => b.onclick = () => copy(ME.email, b));
+
+/* ---------- details and toolkit ---------- */
+ME.facts.forEach(([k,v,kind]) => {
+  const row = el("div", {}, el("dt",{textContent:k}), el("dd",{textContent:v}));
+  if(kind==="email"){ const b=el("button",{className:"btn",textContent:"Copy"}); b.onclick=()=>copy(v,b); row.append(b); }
+  $("#facts").append(row);
+});
+const marks = [
+  '<path d="M15 10 4 22l11 12M29 10l11 12-11 12"/>',
+  '<path d="M6 6h32v32H6zM6 16h32M18 16v22"/>',
+  '<path d="M16 6c-8 0 0 16-9 16 9 0 1 16 9 16M28 6c8 0 0 16 9 16-9 0-1 16-9 16"/>',
+  '<circle cx="22" cy="10" r="5"/><circle cx="10" cy="33" r="5"/><circle cx="34" cy="33" r="5"/><path d="M19 14l-7 15M25 14l7 15M15 33h14"/>',
+  '<path d="M5 10h34L22 39zM22 10l-5 11h9l-5 10"/>'
+];
+ME.tools.forEach(([n,d],i) => {
+  const li = el("li");
+  li.innerHTML = '<svg class="i" viewBox="0 0 44 44">' + marks[i % marks.length] + '</svg>';
+  li.append(el("strong",{textContent:n}), el("span",{className:"muted",textContent:d}));
+  $("#tools").append(li);
+});
+
+/* ---------- canvas helper: crisp, resizes, draws only while visible ---------- */
+function stage(canvas, {setup, draw}){
+  const ctx = canvas.getContext("2d"); let w=0,h=0,seen=false,raf=0;
+  const loop = () => { draw(ctx,w,h); raf = seen ? requestAnimationFrame(loop) : 0; };
+  new ResizeObserver(() => {
+    const r = canvas.getBoundingClientRect(), d = devicePixelRatio || 1;
+    w=r.width; h=r.height; canvas.width=w*d; canvas.height=h*d; ctx.setTransform(d,0,0,d,0,0);
+    setup && setup(w,h); draw(ctx,w,h);
+  }).observe(canvas);
+  new IntersectionObserver(([e]) => { seen=e.isIntersecting; if(seen && !raf) loop(); }).observe(canvas);
+}
+const at = (c,e) => { const r=c.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+const button = (text, onclick) => el("button",{type:"button",textContent:text,onclick});
+
+/* ---------- demos ---------- */
+const demos = {
+  tiles(box){
+    const items = [["Free courses","courses","Learn"],["Internships","intern","Work"],["Portfolio inspiration","folio","Build"],
+                   ["GitHub repos","repo","Build"],["Project ideas","idea","Build"],["Extra resources","extra","Learn"]];
+    const ctl = el("div",{className:"ctl"}), grid = el("div",{className:"tiles"});
+    items.forEach(([t,icon,group]) => {
+      const tile = el("div",{className:"tile"}); tile.dataset.g=group;
+      tile.innerHTML = '<svg class="i"><use href="#s-'+icon+'"/></svg>';
+      tile.append(t); grid.append(tile);
+    });
+    ["All","Learn","Work","Build"].forEach(g => {
+      const b = button(g, () => {
+        [...ctl.children].forEach(x => x.setAttribute("aria-pressed", x===b));
+        [...grid.children].forEach(t => t.classList.toggle("off", g!=="All" && t.dataset.g!==g));
+      });
+      b.setAttribute("aria-pressed", g==="All"); ctl.append(b);
+    });
+    box.append(ctl, grid);
+  },
+
+  path(box){
+    const C=20, R=12, start=C*6+1, end=C*6+18;
+    const walls = new Set(); for(let r=1;r<10;r++) walls.add(r*C+7); for(let r=3;r<12;r++) walls.add(r*C+13);
+    let seen=[], route=[], step=0, painting=null, cw=1, ch=1;
+    const out = el("output",{textContent:"Drag to draw walls"});
+    const canvas = el("canvas",{ariaLabel:"Path search grid"});
+    function solve(){
+      const from = new Map([[start,-1]]), queue=[start]; seen=[]; route=[];
+      for(let i=0;i<queue.length;i++){
+        const c=queue[i]; seen.push(c); if(c===end) break;
+        const x=c%C;
+        [x>0?c-1:-1, x<C-1?c+1:-1, c-C, c+C].forEach(n => {
+          if(n>=0 && n<C*R && !walls.has(n) && !from.has(n)){ from.set(n,c); queue.push(n); }
+        });
+      }
+      if(from.has(end)) for(let c=end;c!==-1;c=from.get(c)) route.push(c);
+      step = calm ? 1e4 : 0;
+      out.textContent = route.length ? "Shortest path: " + (route.length-1) + " steps" : "No path. Erase a wall.";
+    }
+    const reset = () => { seen=[]; route=[]; step=0; };
+    const paint = e => {
+      const [x,y]=at(canvas,e), col=Math.floor(x/cw), row=Math.floor(y/ch);
+      if(col<0||col>=C||row<0||row>=R) return;
+      const i=row*C+col; if(i===start||i===end) return;
+      if(painting===null) painting=!walls.has(i);
+      painting ? walls.add(i) : walls.delete(i); reset();
+    };
+    canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); painting=null; paint(e); };
+    canvas.onpointermove = e => e.buttons && paint(e);
+    const ctl = el("div",{className:"ctl"}, button("Find path",solve), button("Clear walls",()=>{walls.clear();reset();}), out);
+    box.append(ctl, canvas);
+    stage(canvas, {draw(g,w,h){
+      cw=w/C; ch=h/R; g.clearRect(0,0,w,h); step+=4;
+      const cell=(i,color)=>{ g.fillStyle=color; g.fillRect((i%C)*cw+1, Math.floor(i/C)*ch+1, cw-2, ch-2); };
+      for(let i=0;i<C*R;i++) cell(i, walls.has(i) ? "#f1ead8" : "#f1ead814");
+      seen.slice(0,step).forEach(i=>cell(i,"#3f5fc4"));
+      if(step>=seen.length) route.forEach(i=>cell(i,"#8fc4a4"));
+      cell(start,"#8fc4a4"); cell(end,"#8fc4a4");
+    }});
+  },
+
+  cloth(box){
+    let pts=[], links=[], held=null, mouse=[0,0], W=0, H=0;
+    const canvas = el("canvas",{ariaLabel:"Draggable cloth simulation"});
+    function build(w,h){
+      W=w; H=h; pts=[]; links=[]; const cols=18, rows=11, gx=(w-40)/(cols-1), gy=(h-70)/(rows-1);
+      for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+        const px=20+x*gx, py=16+y*gy, i=pts.length;
+        pts.push({x:px,y:py,ox:px,oy:py,pin:y===0 && (x%4===0 || x===cols-1)});
+        if(x) links.push([i,i-1,gx]); if(y) links.push([i,i-cols,gy]);
+      }
+    }
+    canvas.onpointerdown = e => {
+      canvas.setPointerCapture(e.pointerId); mouse=at(canvas,e); let best=60;
+      pts.forEach(p => { const d=Math.hypot(p.x-mouse[0],p.y-mouse[1]); if(d<best && !p.pin){best=d; held=p;} });
+    };
+    canvas.onpointermove = e => mouse=at(canvas,e);
+    canvas.onpointerup = canvas.onpointercancel = () => held=null;
+    box.append(el("div",{className:"ctl"}, button("Reset",()=>build(W,H)), el("output",{textContent:"Grab and pull"})), canvas);
+    stage(canvas, {setup:build, draw(g,w,h){
+      pts.forEach(p => { if(p.pin) return; const vx=(p.x-p.ox)*.98, vy=(p.y-p.oy)*.98; p.ox=p.x; p.oy=p.y; p.x+=vx; p.y+=vy+.18; });
+      for(let k=0;k<6;k++){
+        if(held){ held.x=mouse[0]; held.y=mouse[1]; }
+        links.forEach(([a,b,len]) => {
+          const p=pts[a], q=pts[b], dx=q.x-p.x, dy=q.y-p.y, d=Math.hypot(dx,dy)||1, f=(d-len)/d/2;
+          if(!p.pin){p.x+=dx*f; p.y+=dy*f;} if(!q.pin){q.x-=dx*f; q.y-=dy*f;}
+        });
+      }
+      g.clearRect(0,0,w,h); g.strokeStyle="#f1ead899"; g.lineWidth=1; g.beginPath();
+      links.forEach(([a,b]) => { g.moveTo(pts[a].x,pts[a].y); g.lineTo(pts[b].x,pts[b].y); }); g.stroke();
+      g.fillStyle="#8fc4a4"; pts.filter(p=>p.pin).forEach(p=>{g.beginPath(); g.arc(p.x,p.y,4,0,7); g.fill();});
+    }});
+  },
+
+  sort(box){
+    const N=56; let data=[], frames=[], hi=[], count=0;
+    const out = el("output",{textContent:"Pick an algorithm"});
+    const canvas = el("canvas",{ariaLabel:"Sorting visualisation"});
+    function shuffle(){
+      data=Array.from({length:N},(_,i)=>i+1); frames=[]; hi=[]; count=0; out.textContent="Pick an algorithm";
+      for(let i=N-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [data[i],data[j]]=[data[j],data[i]]; }
+    }
+    function run(kind){
+      shuffle(); const a=[...data]; let n=0;
+      const snap=(i,j)=>frames.push([[...a],[i,j],n]);
+      const swap=(i,j)=>{ [a[i],a[j]]=[a[j],a[i]]; snap(i,j); };
+      if(kind==="insertion"){
+        for(let i=1;i<N;i++) for(let j=i;j>0;j--){ n++; if(a[j-1]<=a[j]) break; swap(j,j-1); }
+      } else {
+        (function quick(lo,up){
+          if(lo>=up) return; const pivot=a[up]; let s=lo;
+          for(let i=lo;i<up;i++){ n++; if(a[i]<pivot){ swap(i,s); s++; } }
+          swap(s,up); quick(lo,s-1); quick(s+1,up);
+        })(0,N-1);
+      }
+      snap(-1,-1); frames[frames.length-1][2]=n;
+    }
+    shuffle();
+    box.append(el("div",{className:"ctl"}, button("Insertion sort",()=>run("insertion")), button("Quicksort",()=>run("quick")), button("Shuffle",shuffle), out), canvas);
+    stage(canvas, {draw(g,w,h){
+      if(frames.length){
+        for(let k=0;k<(calm?1e4:3) && frames.length;k++){ [data,hi,count]=frames.shift(); }
+        out.textContent=count+" comparisons";
+      }
+      g.clearRect(0,0,w,h); const bw=w/N;
+      data.forEach((v,i)=>{ g.fillStyle=hi.includes(i)?"#8fc4a4":"#f1ead8"; g.fillRect(i*bw+1, h-v/N*h, bw-2, v/N*h); });
+    }});
+  }
+};
+
+ME.projects.forEach(p => {
+  const card = el("article",{className:"card" + (p.wide?" wide":"")});
+  card.dataset.box = "article.project";
+  const text = el("div",{className:"text"},
+    el("h3",{textContent:p.title}), el("p",{textContent:p.text}),
+    el("ul",{className:"tags"}, ...p.tags.map(t=>el("li",{textContent:t}))));
+  if(/^https?:\/\//.test(p.link)) text.append(el("a",{className:"btn",href:p.link,target:"_blank",rel:"noopener",textContent:"Visit " + p.title}));
+  const demo = el("div",{className:"demo"});
+  demos[p.demo] && demos[p.demo](demo);
+  card.append(text, demo); $("#projects").append(card);
+});
+
+/* ---------- the name: letters widen under your pointer, line width stays put ---------- */
+const nameEl = $("#name");
+nameEl.setAttribute("aria-label", ME.name);
+const lines = ME.name.trim().split(/\s+/).map(word => {
+  const ln = el("span",{className:"ln",ariaHidden:"true"}, ...[...word].map(c=>el("span",{textContent:c})));
+  nameEl.append(ln); return ln;
+});
+const letters = [...nameEl.querySelectorAll(".ln span")];
+const state = letters.map(()=>({w:100,g:800}));
+let pointer=null, nameRaf=0;
+function fit(){
+  const style = getComputedStyle(nameEl), room = nameEl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  letters.forEach(l=>l.style.fontVariationSettings='"wdth" 100,"wght" 800');
+  lines.forEach(ln => {
+    ln.style.fontSize="100px";
+    const width=[...ln.children].reduce((s,c)=>s+c.getBoundingClientRect().width,0);
+    ln.style.fontSize=Math.min(260, 100*room/width*.9)+"px";
+  });
+}
+function animateName(){
+  let moving=false;
+  lines.forEach(ln => {
+    const own=[...ln.children];
+    const pull = own.map(c => {
+      if(!pointer) return 0;
+      const r=c.getBoundingClientRect();
+      return Math.exp(-(((pointer[0]-r.left-r.width/2)/130)**2) - (((pointer[1]-r.top-r.height/2)/160)**2));
+    });
+    const mean = pull.reduce((a,b)=>a+b,0)/pull.length;
+    own.forEach((c,i) => {
+      const s=state[letters.indexOf(c)];
+      const tw = Math.max(55, Math.min(150, 100+(pull[i]-mean)*70));
+      const tg = pointer ? 300+pull[i]*600 : 800;
+      s.w+=(tw-s.w)*.18; s.g+=(tg-s.g)*.18;
+      if(Math.abs(tw-s.w)+Math.abs(tg-s.g)>.5) moving=true;
+      c.style.fontVariationSettings='"wdth" '+s.w.toFixed(1)+',"wght" '+s.g.toFixed(0);
+    });
+  });
+  nameRaf = moving ? requestAnimationFrame(animateName) : 0;
+}
+const wake = () => { if(!nameRaf) nameRaf=requestAnimationFrame(animateName); };
+if(!calm){
+  nameEl.onpointermove = e => { pointer=[e.clientX,e.clientY]; wake(); };
+  nameEl.onpointerleave = nameEl.onpointercancel = () => { pointer=null; wake(); };
+}
+document.fonts.ready.then(() => {
+  fit(); addEventListener("resize", fit);
+  if(calm) return;
+  /* one opening sweep so people discover the effect */
+  const t0=performance.now();
+  (function sweep(t){
+    if(pointer && !sweep.on) return;
+    const k=(t-t0)/1600, r=nameEl.getBoundingClientRect(); sweep.on=true;
+    if(k<1){ pointer=[r.left+r.width*k, r.top+r.height/2]; wake(); requestAnimationFrame(sweep); }
+    else { pointer=null; wake(); }
+  })(t0);
+});
+
+/* ---------- inspect mode ---------- */
+const inspectBtn=$("#inspectBtn");
+function measure(){ document.querySelectorAll("[data-box]").forEach(n => n.dataset.size = n.offsetWidth+" x "+n.offsetHeight); }
+function inspect(){
+  const on=document.body.classList.toggle("inspect"); inspectBtn.setAttribute("aria-pressed",on);
+  if(on){ measure(); toast("Inspect mode on. Press X to leave."); }
+}
+inspectBtn.onclick=inspect;
+addEventListener("resize",measure);
+addEventListener("pointermove",e=>{
+  if(!document.body.classList.contains("inspect")) return;
+  $("#gx").style.top=e.clientY+"px"; $("#gy").style.left=e.clientX+"px";
+  const c=$("#coord"); c.style.left=e.clientX+8+"px"; c.style.top=e.clientY+8+"px";
+  c.textContent=Math.round(e.clientX)+", "+Math.round(e.clientY+scrollY);
+});
+
+/* ---------- command menu ---------- */
+const dlg=$("#cmd"), q=$("#q"), list=$("#list");
+const go = id => () => $(id).scrollIntoView();
+const commands = [
+  ["Go to projects",go("#work")], ["Go to toolkit",go("#toolkit")], ["Go to my details",go("#details")],
+  ["Go to contact",go("#contact")], ["Back to top",()=>scrollTo(0,0)],
+  ["Copy email address",()=>copy(ME.email)], ["Toggle inspect mode",inspect]
+];
+let shown=[], sel=0;
+function render(){
+  shown=commands.filter(c=>c[0].toLowerCase().includes(q.value.toLowerCase()));
+  sel=Math.max(0,Math.min(sel,shown.length-1));
+  list.replaceChildren(...shown.map((c,i)=>{
+    const li=el("li",{textContent:c[0],role:"option",onclick:()=>run(i)});
+    li.setAttribute("aria-selected",i===sel); return li;
+  }));
+  if(!shown.length) list.append(el("li",{textContent:"No match. Try 'contact' or 'inspect'."}));
+}
+function run(i){ const c=shown[i]; if(!c) return; dlg.close(); c[1](); }
+function openCmd(){ if(dlg.open) return dlg.close(); q.value=""; sel=0; render(); dlg.showModal(); }
+$("#openCmd").onclick=openCmd;
+q.oninput=()=>{ sel=0; render(); };
+q.onkeydown=e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); sel=(sel+(e.key==="ArrowDown"?1:-1)+shown.length)%(shown.length||1); render(); }
+  if(e.key==="Enter"){ e.preventDefault(); run(sel); }
+};
+dlg.onclick=e=>{ if(e.target===dlg) dlg.close(); };
+addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); openCmd(); }
+  else if(e.key.toLowerCase()==="x" && !e.ctrlKey && !e.metaKey && !e.altKey && !dlg.open && !/INPUT|TEXTAREA/.test(e.target.tagName)) inspect();
+});
+
+/* ---------- honest page stats ---------- */
+addEventListener("load",()=>setTimeout(()=>{
+  const nav=performance.getEntriesByType("navigation")[0];
+  const kb=(new Blob([document.documentElement.outerHTML]).size/1024).toFixed(0);
+  $("#stats").textContent = document.getElementsByTagName("*").length+" elements, "+kb+" KB of markup and code"+
+    (nav ? ", ready in "+Math.round(nav.domContentLoadedEventEnd)+" ms" : "");
+},0));
+</script>
+</body>
+</html>
