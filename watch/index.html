@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calibre 01, a mechanical movement in SVG</title>
+<!--
+  No images, no canvas, no libraries. Every part is generated below as SVG.
+  The gear train is real: 8 beats/s, 20-tooth escape wheel,
+  96/8 x 75/10 x 80/10 reduces it to one turn of the centre wheel per hour.
+  Open the console and type: calibre
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --enamel:#060b16; --enamel-2:#0e1a33; --rhodium:#e6eaf0; --steel:#8b96aa;
+  --gold:#c6a96e; --blued:#3a66d6; --ruby:#b5123f;
+  --line:rgba(198,210,235,.16);
+  --serif:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif;
+  --sans:"Instrument Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse 75% 85% at 52% 46%,var(--enamel-2),var(--enamel) 70%) var(--enamel);color:var(--rhodium);font:400 14px/1.55 var(--sans);overflow:hidden}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+
+#stage{position:fixed;inset:0;perspective:2200px;touch-action:none;cursor:grab}
+#stage.dragging{cursor:grabbing}
+#rig{position:absolute;left:50%;top:50%;width:var(--size);height:var(--size);margin:calc(var(--size)/-2) 0 0 calc(var(--size)/-2);transform-style:preserve-3d;pointer-events:none;--size:min(96vh,62vw)}
+.layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;will-change:transform}
+.layer [data-part]{pointer-events:visiblePainted;transition:opacity .25s}
+.layer .nohit{pointer-events:none!important}
+#rig.focus [data-part]:not(.lit){opacity:.13}
+#rig.focus .shadow{opacity:.1}
+
+header{position:fixed;left:32px;top:30px;max-width:270px;pointer-events:none}
+h1{font:500 clamp(30px,3.1vw,46px)/1.04 var(--serif);letter-spacing:-.01em;margin-bottom:14px}
+header p{color:var(--steel)}
+
+#parts{position:fixed;left:32px;bottom:28px;list-style:none;width:220px}
+#parts button{all:unset;display:block;width:100%;padding:5px 0;cursor:pointer;color:var(--steel);border-bottom:1px solid var(--line);transition:color .2s,padding .25s}
+#parts button:hover,#parts button.on{color:var(--rhodium);padding-left:8px}
+#parts button:focus-visible{outline:2px solid var(--blued);outline-offset:2px}
+
+#info{position:fixed;right:32px;top:30px;width:260px;text-align:right;pointer-events:none}
+#info h2{font:400 26px/1.15 var(--serif);margin-bottom:8px}
+#info p{color:var(--steel);min-height:66px}
+#info output{display:block;margin-top:10px;font:400 30px/1 var(--serif);font-variant-numeric:tabular-nums lining-nums;color:var(--gold)}
+#info small{color:var(--steel)}
+
+#controls{position:fixed;right:32px;bottom:28px;width:260px;display:grid;gap:16px}
+label{display:grid;gap:4px}
+label span{display:flex;justify-content:space-between;color:var(--steel)}
+label b{font-weight:500;color:var(--rhodium);font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;background:transparent;width:100%;height:22px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--steel)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fb0ff,#1c3f9e 60%,#0b1a4a);box-shadow:0 0 0 1px #9db4ee55}
+input[type=range]::-moz-range-track{height:1px;background:var(--steel)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#2c55bd}
+input:focus-visible{outline:1px solid var(--blued)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row button{font:500 13px var(--sans);color:var(--rhodium);background:transparent;border:1px solid var(--line);border-radius:30px;padding:9px 6px;cursor:pointer;transition:background .2s,border-color .2s}
+.row button:hover{border-color:var(--gold)}
+.row button[aria-pressed=true]{background:var(--rhodium);color:var(--enamel);border-color:var(--rhodium)}
+.row button:focus-visible{outline:2px solid var(--blued);outline-offset:2px}
+
+#hint{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);color:var(--steel);font-size:12px;white-space:nowrap;pointer-events:none}
+#crown{cursor:ns-resize;outline:none}
+#crown:focus-visible .knurl-body{stroke:var(--blued);stroke-width:4}
+#minuteGrab{cursor:grab}
+
+.anno{opacity:0;transition:opacity .4s}
+.blueprint .anno{opacity:1}
+.blueprint .layer :is(path,circle,rect):not(.anno *){fill:transparent!important;stroke:#7599e8!important;stroke-width:1.1px!important}
+.blueprint .shadow,.blueprint .finish{display:none}
+.anno circle{fill:none;stroke:#e6eaf0;stroke-width:.8;stroke-dasharray:5 5;opacity:.65}
+.anno line{stroke:#c6a96e;stroke-width:1}
+.anno text{fill:#e6eaf0;font:500 14px var(--sans);text-anchor:middle;paint-order:stroke;stroke:#060b16;stroke-width:4}
+
+@media (max-width:1100px){
+  header p,#parts{display:none}
+  #info{width:200px}
+  #rig{--size:min(78vh,92vw)}
+}
+@media (max-width:760px){
+  body{overflow:auto}
+  header{position:static;padding:20px 20px 0}
+  h1{font-size:30px}
+  #stage{position:relative;height:100vw;min-height:320px}
+  #rig{--size:88vw}
+  #info,#controls{position:static;width:auto;text-align:left;padding:16px 20px}
+  #hint{display:none}
+}
+</style>
+</head>
+<body>
+
+<svg id="defs" aria-hidden="true"><defs>
+  <linearGradient id="rhod" class="lit-grad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f7f9fc"/><stop offset=".28" stop-color="#a9b2c1"/><stop offset=".48" stop-color="#e9edf3"/><stop offset=".72" stop-color="#6e788b"/><stop offset="1" stop-color="#c3cad6"/>
+  </linearGradient>
+  <linearGradient id="gold" class="lit-grad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f1e3bb"/><stop offset=".3" stop-color="#a88a52"/><stop offset=".5" stop-color="#e3cd96"/><stop offset=".75" stop-color="#7d6336"/><stop offset="1" stop-color="#c6a96e"/>
+  </linearGradient>
+  <linearGradient id="blue" class="lit-grad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8fb2ff"/><stop offset=".35" stop-color="#1d3f9c"/><stop offset=".55" stop-color="#4f7ee8"/><stop offset="1" stop-color="#0d1d55"/>
+  </linearGradient>
+  <linearGradient id="dark" class="lit-grad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#56627a"/><stop offset=".45" stop-color="#1a2235"/><stop offset="1" stop-color="#394459"/>
+  </linearGradient>
+  <radialGradient id="ruby" cx=".36" cy=".3" r=".75">
+    <stop offset="0" stop-color="#ff9ab4"/><stop offset=".28" stop-color="#d51c50"/><stop offset=".8" stop-color="#78062a"/><stop offset="1" stop-color="#3c0215"/>
+  </radialGradient>
+  <radialGradient id="pearl" cx=".4" cy=".35" r=".65">
+    <stop offset="0" stop-color="#3a4762"/><stop offset=".55" stop-color="#202a42"/><stop offset=".9" stop-color="#2d3850"/><stop offset="1" stop-color="#111828"/>
+  </radialGradient>
+  <pattern id="perlage" width="30" height="26" patternUnits="userSpaceOnUse">
+    <rect width="30" height="26" fill="#171f33"/>
+    <circle cx="0" cy="0" r="17" fill="url(#pearl)" opacity=".9"/><circle cx="30" cy="0" r="17" fill="url(#pearl)" opacity=".9"/>
+    <circle cx="15" cy="13" r="17" fill="url(#pearl)" opacity=".9"/>
+    <circle cx="0" cy="26" r="17" fill="url(#pearl)" opacity=".9"/><circle cx="30" cy="26" r="17" fill="url(#pearl)" opacity=".9"/>
+  </pattern>
+  <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5d687d"/><stop offset=".5" stop-color="#d5dbe6"/><stop offset="1" stop-color="#5d687d"/>
+  </linearGradient>
+  <pattern id="stripes" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+    <rect width="34" height="34" fill="url(#band)"/>
+  </pattern>
+</defs></svg>
+
+<header>
+  <h1>Nothing here is a picture.</h1>
+  <p>Every tooth, spring and screw is drawn by code. The gear train is keeping your local time right now.</p>
+</header>
+
+<main id="stage" aria-label="Interactive mechanical watch movement">
+  <div id="rig"></div>
+</main>
+
+<section id="info" aria-live="polite">
+  <h2 id="iName"></h2>
+  <p id="iText"></p>
+  <output id="iVal"></output>
+  <small id="iUnit"></small>
+</section>
+
+<ul id="parts" aria-label="Parts of the movement"></ul>
+
+<section id="controls" aria-label="Controls">
+  <label><span>Flow of time <b id="speedOut">real time</b></span><input id="speed" type="range" min="-100" max="100" value="0"></label>
+  <label><span>Take it apart <b id="sepOut">0%</b></span><input id="sep" type="range" min="0" max="100" value="0"></label>
+  <div class="row">
+    <button id="slow" aria-pressed="false">Slow motion</button>
+    <button id="blueprint" aria-pressed="false">Blueprint</button>
+    <button id="sound" aria-pressed="false">Sound</button>
+    <button id="wind">Wind</button>
+    <button id="now">Set to now</button>
+    <button id="reset">Reset view</button>
+  </div>
+</section>
+
+<div id="hint">Drag to turn it. Drag the minute hand to set it. Scroll on the crown to wind it.</div>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg", TAU=Math.PI*2, D=Math.PI/180;
+const rig=document.getElementById('rig'), stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function el(tag,attrs={},parent){
+  const n=document.createElementNS(NS,tag);
+  for(const k in attrs) n.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+const P=(r,a)=>[(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)];
+const circ=(r,cx=0,cy=0)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+
+/* ---------- layers ---------- */
+const layers=['plate','lower','upper','balance','bridge','dial','hands'].map(name=>{
+  const s=el('svg',{viewBox:'-560 -560 1120 1120',class:'layer'});
+  s.dataset.name=name; rig.appendChild(s); return s;
+});
+const [Lplate,Llow,Lup,Lbal,Lbr,Ldial,Lhand]=layers;
+
+/* ---------- gear geometry ---------- */
+function teeth(N,m,off){
+  const r=m*N/2, p=TAU/N, tip=r+m*1.05, root=r-m*1.2;
+  let d='';
+  for(let i=0;i<N;i++){
+    const a=off+i*p;
+    const A=P(root,a-.27*p),B=P(r,a-.235*p),C=P(tip,a-.19*p),T=P(tip+m*.12,a),E=P(tip,a+.19*p),F=P(r,a+.235*p),G=P(root,a+.27*p),H=P(root,a+.73*p);
+    d+=(i?'L':'M')+A+'L'+B+'Q'+C+' '+T+'Q'+E+' '+F+'L'+G+`A${root} ${root} 0 0 1 ${H}`;
+  }
+  return d+'Z';
+}
+/* cut-outs that leave curved spokes (used with even-odd fill) */
+function windows(n,rIn,rOut,width,twist){
+  let d='';
+  for(let i=0;i<n;i++){
+    const a=i*TAU/n, b=(i+1)*TAU/n;
+    const wo=width/rOut/2, wi=width/rIn/2;
+    const o1=a+wo+twist, o2=b-wo+twist, i1=a+wi, i2=b-wi, mid=(rIn+rOut)/2;
+    d+=`M${P(rIn,i1)}Q${P(mid,i1+wi*.2)} ${P(rOut,o1)}A${rOut} ${rOut} 0 0 1 ${P(rOut,o2)}Q${P(mid,i2-wi*.2)} ${P(rIn,i2)}A${rIn} ${rIn} 0 0 0 ${P(rIn,i1)}Z`;
+  }
+  return d;
+}
+
+/* ---------- shared details ---------- */
+function screw(parent,x,y,r,angle){
+  const g=el('g',{transform:`translate(${x} ${y})`},parent);
+  el('circle',{r:r+4,fill:'#080d19'},g);
+  el('circle',{r,fill:'url(#blue)',stroke:'#9db6f5','stroke-width':.8},g);
+  el('rect',{x:-r+1,y:-r*.14,width:2*r-2,height:r*.28,fill:'#050b22',transform:`rotate(${angle})`},g);
+  return g;
+}
+function jewel(parent,x,y,r){
+  const g=el('g',{transform:`translate(${x} ${y})`},parent);
+  el('circle',{r:r*1.75,fill:'url(#gold)',stroke:'#f3e6c2','stroke-width':.8},g);
+  el('circle',{r:r*1.2,fill:'#3f301a'},g);
+  el('circle',{r,fill:'url(#ruby)'},g);
+  el('circle',{r:r*.26,fill:'#2a0110'},g);
+  el('ellipse',{cx:-r*.4,cy:-r*.45,rx:r*.28,ry:r*.17,fill:'#fff',opacity:.75,class:'finish',transform:`rotate(-35 ${-r*.4} ${-r*.45})`},g);
+  return g;
+}
+
+/* ---------- the calibre ---------- */
+const at=(o,r,deg)=>({x:o.x+r*Math.cos(deg*D),y:o.y+r*Math.sin(deg*D)});
+const C={x:0,y:0};
+const B=at(C,183.6,215);      // barrel
+const T=at(C,153,20);         // third wheel
+const F=at(T,136,115);        // fourth wheel
+const E=at(F,114.4,170);      // escape wheel
+const Bal=at(E,150,160);      // balance
+const Pal=at(E,58,160);       // pallet pivot
+
+/* phase the driven pinion so its teeth sit in the driver's gaps */
+function mesh(a,b,Na,offA,Nb){
+  const phi=Math.atan2(b.y-a.y,b.x-a.x), pa=TAU/Na, pb=TAU/Nb;
+  const fa=(((phi-offA)/pa)%1+1)%1;
+  return phi+Math.PI-(.5-fa)*pb;
+}
+const offB=0;
+const offCp=mesh(B,C,96,offB,12), offC=.11;
+const offTp=mesh(C,T,80,offC,10), offT=.07;
+const offFp=mesh(T,F,75,offT,10), offF=.02;
+const offEp=mesh(F,E,96,offF,8);
+
+const arbors={};
+function arbor(layer,key,pos,part,depth){
+  const sh=el('g',{transform:`translate(${pos.x+7} ${pos.y+11})`,class:'shadow nohit',opacity:.42},layer);
+  const shRot=el('g',{},sh);
+  const g=el('g',{transform:`translate(${pos.x} ${pos.y})`,'data-part':part},layer);
+  const rot=el('g',{},g);
+  return arbors[key]={rot,shRot,g};
+}
+function wheel(a,{N,m,off,mat,spokes,hub,twist=.25,pN,pm,pOff}){
+  const r=m*N/2, rim=r-m*1.2-Math.max(9,r*.085);
+  const d=teeth(N,m,off)+windows(spokes,hub,rim,hub*.42,twist);
+  el('path',{d,fill:'#000','fill-rule':'evenodd'},a.shRot);
+  el('path',{d,fill:`url(#${mat})`,'fill-rule':'evenodd',stroke:mat==='gold'?'#f5e7c0':'#fff','stroke-width':.6},a.rot);
+  el('circle',{r:rim+5,fill:'none',stroke:'#000','stroke-width':.8,opacity:.35,class:'finish'},a.rot);
+  el('circle',{r:hub*.8,fill:`url(#${mat})`,stroke:'#00000066'},a.rot);
+  if(pN) el('path',{d:teeth(pN,pm,pOff),fill:'url(#rhod)',stroke:'#10172a','stroke-width':.8},a.rot);
+  el('circle',{r:pN?pm*pN*.22:8,fill:'url(#dark)'},a.rot);
+}
+
+/* ---------- plate, case, crown ---------- */
+(function plate(){
+  const g=el('g',{},Lplate);
+  const crown=el('g',{id:'crown','data-part':'crown',tabindex:0,role:'button','aria-label':'Crown. Press enter to wind.'},g);
+  el('rect',{x:466,y:-20,width:34,height:40,fill:'url(#rhod)'},crown);
+  el('rect',{x:494,y:-48,width:52,height:96,rx:12,fill:'url(#rhod)',class:'knurl-body'},crown);
+  window.knurl=el('g',{class:'finish'},crown);
+  for(let i=0;i<12;i++) el('line',{x1:500,x2:540,stroke:'#242d42','stroke-width':2.4},knurl);
+
+  el('circle',{r:478,fill:'url(#rhod)'},g);
+  el('circle',{r:466,fill:'url(#dark)'},g);
+  el('circle',{r:452,fill:'url(#gold)'},g);
+  el('circle',{r:447,fill:'url(#perlage)'},g);
+  el('circle',{r:447,fill:'none',stroke:'#000','stroke-width':14,opacity:.4,class:'finish'},g);
+  [[B,178],[C,148],[T,132],[F,118],[Bal,134],[E,58]].forEach(([p,r])=>{
+    el('circle',{cx:p.x,cy:p.y,r,fill:'#090f1e',opacity:.62},g);
+    el('circle',{cx:p.x,cy:p.y,r,fill:'none',stroke:'#8d9bb8','stroke-width':1,opacity:.45},g);
+  });
+  el('rect',{x:338,y:-8,width:130,height:16,rx:3,fill:'url(#rhod)'},g);
+  [0,1,2,3].forEach(i=>{const a=(i*90+52)*D; screw(g,426*Math.cos(a),426*Math.sin(a),11,i*47+20);});
+  const arc='M96 -359A372 372 0 0 1 305 -213';
+  el('path',{id:'engraveArc',d:arc,fill:'none'},g);
+  const tx=el('text',{fill:'#c6a96e','font-size':17,'font-family':'var(--serif)','letter-spacing':2,class:'finish nohit'},g);
+  el('textPath',{href:'#engraveArc'},tx).textContent='Calibre 01, drawn entirely in code';
+})();
+
+/* ---------- wheels ---------- */
+const barrel=arbor(Llow,'barrel',B,'barrel');
+(function(){
+  const d=teeth(96,3.4,offB)+circ(128);
+  el('path',{d,fill:'#000','fill-rule':'evenodd'},barrel.shRot);
+  el('path',{d,fill:'url(#gold)','fill-rule':'evenodd',stroke:'#f5e7c0','stroke-width':.6},barrel.rot);
+  el('circle',{r:128,fill:'#0b1122'},barrel.rot);
+})();
+const spring=el('path',{fill:'none',stroke:'url(#blue)','stroke-width':4.2,'stroke-linecap':'round'},el('g',{transform:`translate(${B.x} ${B.y})`,'data-part':'spring'},Llow));
+const barrelLid=el('g',{},barrel.g);
+el('path',{d:circ(150)+windows(5,44,124,24,.35),fill:'url(#gold)','fill-rule':'evenodd',stroke:'#f5e7c0','stroke-width':.8,opacity:.96},barrelLid);
+el('circle',{r:44,fill:'url(#gold)'},barrelLid);
+
+wheel(arbor(Llow,'third',T,'third'),{N:75,m:3.2,off:offT,mat:'gold',spokes:5,hub:28,pN:10,pm:3.4,pOff:offTp});
+const crownWheel=arbor(Llow,'cw',{x:330,y:-42},'crown');
+wheel(crownWheel,{N:30,m:3.4,off:0,mat:'rhod',spokes:3,hub:14,twist:0});
+wheel(arbor(Lup,'centre',C,'centre'),{N:80,m:3.4,off:offC,mat:'gold',spokes:5,hub:32,twist:.34,pN:12,pm:3.4,pOff:offCp});
+wheel(arbor(Lup,'fourth',F,'fourth'),{N:96,m:2.2,off:offF,mat:'gold',spokes:4,hub:24,twist:.3,pN:10,pm:3.2,pOff:offFp});
+
+/* escape wheel: 20 club teeth */
+const esc=arbor(Lup,'escape',E,'escape');
+(function(){
+  let d='';const p=TAU/20;
+  for(let i=0;i<20;i++){
+    const a=i*p;
+    d+=(i?'L':'M')+P(31,a)+'L'+P(46,a-.42*p)+'L'+P(50,a-.08*p)+'L'+P(45,a+.08*p)+'L'+P(31,a+.55*p)+`A31 31 0 0 1 ${P(31,a+p)}`;
+  }
+  d+='Z'+windows(4,9,24,6,.3);
+  el('path',{d,fill:'#000','fill-rule':'evenodd'},esc.shRot);
+  el('path',{d,fill:'url(#rhod)','fill-rule':'evenodd',stroke:'#fff','stroke-width':.7},esc.rot);
+  el('path',{d:teeth(8,2.2,offEp),fill:'url(#rhod)',stroke:'#10172a','stroke-width':.8},esc.rot);
+  el('circle',{r:4,fill:'url(#dark)'},esc.rot);
+})();
+
+/* pallet fork, drawn pointing toward +x = toward the escape wheel */
+const palletBase=Math.atan2(E.y-Pal.y,E.x-Pal.x)/D;
+const palletG=el('g',{transform:`translate(${Pal.x} ${Pal.y})`,'data-part':'pallet'},Lup);
+const pallet=el('g',{},palletG);
+el('path',{d:'M-62 -13L-52 -5L-5 -6L8 -13Q18 -38 32 -39L36 -30Q22 -27 18 -8L18 8Q22 27 36 30L32 39Q18 38 8 13L-5 6L-52 5L-62 13L-66 8L-57 0L-66 -8Z',fill:'url(#rhod)',stroke:'#fff','stroke-width':.7},pallet);
+[[31,-35,28],[31,35,-28]].forEach(([x,y,a])=>el('rect',{x:-9,y:-4,width:18,height:8,rx:1.5,fill:'url(#ruby)',stroke:'#ffb0c4','stroke-width':.6,transform:`translate(${x} ${y}) rotate(${a})`},pallet));
+el('circle',{r:8,fill:'url(#ruby)',stroke:'#f3e6c2','stroke-width':2},palletG);
+
+/* balance and hairspring */
+const balG=el('g',{transform:`translate(${Bal.x} ${Bal.y})`,'data-part':'balance'},Lbal);
+const balRots=[.16,.3,1].map(o=>{
+  const g=el('g',{opacity:o},balG);
+  el('path',{d:circ(118)+circ(101),fill:'url(#gold)','fill-rule':'evenodd',stroke:'#f8ecca','stroke-width':.8},g);
+  el('path',{d:'M-104 -7Q-40 -7 -16 -16Q0 -23 16 -16Q40 -7 104 -7L104 7Q40 7 16 16Q0 23 -16 16Q-40 7 -104 7Z',fill:'url(#gold)'},g);
+  for(let i=0;i<16;i++){
+    const a=(i*22.5+11.25)*D, [x,y]=P(119,a);
+    el('circle',{cx:x,cy:y,r:6.2,fill:`url(#${i%4?'gold':'rhod'})`,stroke:'#3c2f16','stroke-width':1},g);
+  }
+  el('circle',{cx:46,cy:0,r:5,fill:'url(#ruby)'},g);
+  return g;
+});
+const hair=el('path',{fill:'none',stroke:'#6f9bff','stroke-width':1.7,'stroke-linejoin':'round'},el('g',{transform:`translate(${Bal.x} ${Bal.y})`,'data-part':'hairspring'},Lbal));
+
+/* ---------- bridges ---------- */
+function bridge(d,w){
+  const g=el('g',{'data-part':'bridge'},Lbr);
+  const base={d,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+  el('path',{...base,stroke:'#000','stroke-width':w+3,opacity:.35,transform:'translate(9 14)',class:'shadow nohit'},g);
+  el('path',{...base,stroke:'url(#rhod)','stroke-width':w},g);
+  el('path',{...base,stroke:'url(#stripes)','stroke-width':w-6},g);
+  return g;
+}
+const xy=p=>`${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+bridge(`M-372 -150Q-270 -96 ${xy(B)}Q-112 -235 -118 -372`,32);
+bridge(`M52 -398Q96 -190 ${xy(C)}`,34);
+bridge(`M366 118Q250 46 ${xy(T)}Q92 92 ${xy(F)}Q128 270 205 345`,30);
+bridge(`M28 396Q52 270 ${xy(E)}`,23);
+bridge(`M-306 302Q-270 232 ${xy(Bal)}`,38);
+[[-372,-150],[-118,-372],[52,-398],[366,118],[205,345],[28,396],[-306,302]].forEach(([x,y],i)=>screw(Lbr.appendChild(el('g',{'data-part':'bridge'})),x,y,12,i*61+15));
+const jewels=el('g',{'data-part':'jewels'},Lbr);
+[[B,13],[C,13],[T,10],[F,9],[E,7],[Bal,11]].forEach(([p,r])=>jewel(jewels,p.x,p.y,r));
+
+/* ---------- dial: chapter ring, seconds, power reserve ---------- */
+(function(){
+  const ring=el('g',{'data-part':'dial'},Ldial);
+  el('path',{d:circ(442)+circ(400),'fill-rule':'evenodd',fill:'#081024',stroke:'#c6a96e','stroke-width':1.4,opacity:.93},ring);
+  for(let i=0;i<60;i++){
+    const five=i%5===0;
+    el('line',{x1:0,x2:0,y1:-437,y2:five?-425:-430,stroke:'#e6eaf0','stroke-width':five?2:1,transform:`rotate(${i*6})`,class:'nohit'},ring);
+  }
+  ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((n,i)=>{
+    const [x,y]=P(413,(i*30-90)*D);
+    el('text',{x:0,y:8,fill:'#e6eaf0','font-family':'var(--serif)','font-size':23,'text-anchor':'middle',transform:`translate(${x} ${y}) rotate(${i*30})`,class:'nohit'},ring).textContent=n;
+  });
+  const sec=el('g',{transform:`translate(${F.x} ${F.y})`,class:'nohit'},Ldial);
+  el('circle',{r:66,fill:'none',stroke:'#e6eaf0','stroke-width':1,opacity:.6},sec);
+  for(let i=0;i<60;i++) el('line',{y1:-66,y2:i%5?-61:-55,stroke:'#e6eaf0','stroke-width':1,transform:`rotate(${i*6})`},sec);
+  const res=el('g',{transform:'translate(188 -168)','data-part':'reserve'},Ldial);
+  el('circle',{r:80,fill:'#081024',stroke:'#c6a96e','stroke-width':1.4},res);
+  for(let i=0;i<=12;i++) el('line',{y1:-68,y2:i%3?-61:-54,stroke:i<2?'#e0325f':'#e6eaf0','stroke-width':1.5,transform:`rotate(${-120+i*20})`},res);
+  [['0',-52,40],['48',52,40],['hours',0,54]].forEach(([t,x,y])=>el('text',{x,y,fill:'#aab4c8','font-size':14,'font-family':'var(--serif)','text-anchor':'middle'},res).textContent=t);
+})();
+
+/* ---------- hands ---------- */
+function hand(x,y,d,mat,part,sx=10,sy=16){
+  const sh=el('g',{transform:`translate(${x+sx} ${y+sy})`,class:'shadow nohit',opacity:.4},Lhand), sr=el('g',{},sh);
+  const g=el('g',{transform:`translate(${x} ${y})`,'data-part':part},Lhand), r=el('g',{},g);
+  el('path',{d,fill:'#000','fill-rule':'evenodd'},sr);
+  el('path',{d,fill:`url(#${mat})`,'fill-rule':'evenodd',stroke:mat==='blue'?'#8facf0':'#fff','stroke-width':.8},r);
+  return {r,sr,g};
+}
+/* Breguet-style: slim shaft, open moon near the tip */
+const breguet=(len,w,moon)=>`M${-w} 0L${-w*.55} ${-(len-moon*3.4)}L0 ${-(len-moon*2.2)}L${w*.55} ${-(len-moon*3.4)}L${w} 0L${w*.7} 46L${-w*.7} 46Z`+circ(moon*1.25,0,-(len-moon*3.3))+circ(moon*.72,0,-(len-moon*3.55))+`M${-moon*.34} ${-(len-moon*2.2)}L0 ${-len}L${moon*.34} ${-(len-moon*2.2)}Z`;
+const hourH=hand(0,0,breguet(262,9,19),'blue','hands');
+const minH=hand(0,0,breguet(385,7,16),'blue','hands');
+minH.g.id='minuteGrab';
+el('path',{d:'M-18 -370H18V-70H-18Z',fill:'transparent',stroke:'none'},minH.r);
+const secH=hand(F.x,F.y,'M-2 18L-1 -62L1 -62L2 18Z'+circ(6,0,24),'rhod','fourth',5,8);
+const resH=hand(188,-168,'M-4 0L0 -60L4 0L2 14L-2 14Z','blue','reserve',4,6);
+el('circle',{r:17,fill:'url(#gold)',stroke:'#f5e7c0'},minH.g);
+el('circle',{r:7,fill:'url(#blue)'},minH.g);
+[secH,resH].forEach(h=>el('circle',{r:6,fill:'url(#gold)'},h.g));
+
+/* ---------- blueprint annotations ---------- */
+(function(){
+  const g=el('g',{class:'anno nohit'},Lhand);
+  [[B,163.2,'barrel 96'],[C,136,'centre 80'],[T,120,'third 75'],[F,105.6,'fourth 96'],[E,50,'escape 20'],[Bal,118,'balance 4 Hz']].forEach(([p,r,t])=>{
+    el('circle',{cx:p.x,cy:p.y,r},g);
+    el('text',{x:p.x,y:p.y-r*.55},g).textContent=t+(t.includes('Hz')?'':' teeth');
+  });
+  [[B,C],[C,T],[T,F],[F,E],[E,Bal]].forEach(([a,b])=>el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y},g));
+})();
+
+/* ---------- state ---------- */
+const localSeconds=()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000};
+const S={t:localSeconds(),speed:1,power:38,amp:270,phase:0,sep:0,sepTo:0,rx:0,ry:0,rxTo:0,ryTo:0,mx:0,my:0,crown:0,crownTo:0,synced:true,intro:reduce?1:0,lastBeat:0,dirty:true};
+
+/* ---------- part descriptions ---------- */
+const info={
+  all:['Calibre 01','A hand-wound movement beating eight times a second. Point at any part to see its job.',()=>clock(),'movement time'],
+  spring:['Mainspring','All the energy lives in this coil. It tightens as you wind and opens as the watch runs.',()=>S.power.toFixed(1),'hours of power left'],
+  barrel:['Barrel','The drum around the mainspring. Its teeth drive the whole train.',()=>'8','hours per turn'],
+  centre:['Centre wheel','Turns once an hour and carries the minute hand.',()=>rpm(1/60),'turns per minute'],
+  third:['Third wheel','The go-between that steps the speed up by seven and a half.',()=>rpm(-8/60),'turns per minute'],
+  fourth:['Fourth wheel','Turns once a minute, so the small seconds hand rides on it.',()=>rpm(1),'turns per minute'],
+  escape:['Escape wheel','Held and released tooth by tooth. This is what turns a spring into a clock.',()=>rpm(-12),'turns per minute'],
+  pallet:['Pallet fork','Two ruby pallets lock the escape wheel, then give the balance a small push.',()=>S.amp>5?(8*S.speed).toFixed(S.speed<1?2:0):'0','beats per second'],
+  balance:['Balance wheel','Swings back and forth four times a second. Everything else follows its rhythm.',()=>Math.round(S.amp)+'\u00b0','swing each way'],
+  hairspring:['Hairspring','Finer than a hair in a real watch. It pulls the balance back to centre every swing.',()=>S.speed<=1?(4*S.speed).toFixed(2):'4.00','oscillations per second'],
+  bridge:['Bridges','Hold each pivot in place, finished with striped decoration and bevelled edges.',()=>'5','bridges'],
+  jewels:['Jewel bearings','Synthetic rubies are very hard and smooth, so steel pivots turn in them with little wear.',()=>'6','jewel bearings on the bridges'],
+  crown:['Crown','Drag it up or down, scroll on it, or press Wind. One turn adds four hours.',()=>Math.round(S.power/48*100)+'%','wound'],
+  reserve:['Power reserve','Shows how long the watch will keep running.',()=>Math.round(S.power),'of 48 hours'],
+  hands:['Hands','Heat-blued steel with open moons. Drag the minute hand to set the time.',()=>clock(),'movement time'],
+  dial:['Chapter ring','Sixty minutes and twelve hours, open in the middle so nothing is hidden.',()=>clock(),'movement time']
+};
+function clock(){
+  const s=((S.t%86400)+86400)%86400, p=n=>String(Math.floor(n)).padStart(2,'0');
+  return `${p(s/3600)}:${p(s/60%60)}:${p(s%60)}`;
+}
+function rpm(base){const v=Math.abs(base*(S.power>0?S.speed:0));return v>=100?Math.round(v):v.toFixed(v<.1?4:2)}
+let current='all', pinned=null;
+function show(key){
+  const k=key||pinned||'all'; current=k;
+  const [n,t,,u]=info[k]; $('iName').textContent=n; $('iText').textContent=t; $('iUnit').textContent=u;
+  rig.classList.toggle('focus',k!=='all');
+  rig.querySelectorAll('[data-part]').forEach(e=>e.classList.toggle('lit',e.dataset.part===k));
+  document.querySelectorAll('#parts button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+}
+['spring','barrel','centre','third','fourth','escape','pallet','balance','hairspring','jewels','bridge','reserve'].forEach(k=>{
+  const li=document.createElement('li'), b=document.createElement('button');
+  b.textContent=info[k][0]; b.dataset.k=k;
+  b.onmouseenter=b.onfocus=()=>show(k);
+  b.onmouseleave=b.onblur=()=>show();
+  b.onclick=()=>{pinned=pinned===k?null:k;show(k)};
+  li.appendChild(b); $('parts').appendChild(li);
+});
+show();
+
+/* ---------- sound: synthesised, no files ---------- */
+let ac=null, soundOn=false;
+function tick(freq,vol){
+  if(!soundOn) return;
+  const n=ac.currentTime, len=Math.floor(ac.sampleRate*.012), buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,5);
+  const src=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+  src.buffer=buf; f.type='bandpass'; f.frequency.value=freq; f.Q.value=7; g.gain.value=vol;
+  src.connect(f).connect(g).connect(ac.destination); src.start(n);
+}
+
+/* ---------- controls ---------- */
+function setSpeed(v){
+  $('speed').value=v;
+  S.speed=v<0?Math.pow(10,v/100*1.7):Math.pow(10,v/100*3.5563);
+  const s=S.speed;
+  $('speedOut').textContent=Math.abs(s-1)<.02?'real time':s<1?`${(1/s).toFixed(0)}x slower`:`${s<10?s.toFixed(1):Math.round(s)}x faster`;
+  if(v!=0) S.synced=false;
+  $('slow').setAttribute('aria-pressed',s<.2);
+}
+$('speed').oninput=e=>setSpeed(+e.target.value);
+$('slow').onclick=()=>setSpeed(S.speed<.2?0:-90);
+function setSep(v){
+  $('sep').value=v; $('sepOut').textContent=v+'%'; S.sepTo=v/100;
+  S.rxTo=54*S.sepTo; S.ryTo=0;
+}
+$('sep').oninput=e=>setSep(+e.target.value);
+const toggle=(id,fn)=>$(id).onclick=()=>{const on=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',on);fn(on)};
+toggle('blueprint',on=>rig.classList.toggle('blueprint',on));
+toggle('sound',on=>{soundOn=on;if(on){ac=ac||new AudioContext();ac.resume()}});
+function wind(hours){
+  const before=S.power;
+  S.power=Math.min(48,Math.max(0,S.power+hours));
+  const gain=S.power-before;
+  S.crownTo+=gain*22; S.dirty=true;
+  if(gain>0) tick(2400,.5);
+}
+$('wind').onclick=()=>wind(6);
+$('now').onclick=()=>{setSpeed(0);S.t=localSeconds();S.synced=true;if(S.power<1)wind(24)};
+$('reset').onclick=()=>{setSep(0);setSpeed(0);pinned=null;show();S.rz=0};
+
+const crownEl=$('crown');
+crownEl.addEventListener('wheel',e=>{e.preventDefault();wind(Math.abs(e.deltaY)/60)},{passive:false});
+crownEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wind(4)}});
+
+let drag=null;
+const angleAt=e=>{const r=stage.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
+stage.addEventListener('pointerdown',e=>{
+  const part=e.target.closest('[data-part]');
+  let mode='orbit';
+  if(e.target.closest('#crown')) mode='crown';
+  else if(e.target.closest('#minuteGrab')) mode='set';
+  drag={mode,x:e.clientX,y:e.clientY,a:angleAt(e),moved:0,part:part&&part.dataset.part};
+  stage.setPointerCapture(e.pointerId); stage.classList.add('dragging');
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag){
+    const part=e.target.closest('[data-part]');
+    const k=part?part.dataset.part:null;
+    if((k||pinned||'all')!==current) show(k);
+    return;
+  }
+  const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if(drag.mode==='orbit'){
+    S.ryTo=Math.max(-50,Math.min(50,S.ryTo+dx*.25));
+    S.rxTo=Math.max(-20,Math.min(68,S.rxTo-dy*.25));
+  }else if(drag.mode==='crown'){
+    wind(-dy*.12);
+  }else{
+    const a=angleAt(e); let d=a-drag.a;
+    d=Math.atan2(Math.sin(d),Math.cos(d));
+    S.t+=d/TAU*3600; S.synced=false; drag.a=a;
+  }
+  drag.x=e.clientX; drag.y=e.clientY;
+});
+const end=()=>{
+  if(drag&&drag.moved<5){pinned=drag.part&&drag.part!==pinned?drag.part:null;show(drag.part)}
+  drag=null; stage.classList.remove('dragging');
+};
+stage.addEventListener('pointerup',end);
+stage.addEventListener('pointercancel',end);
+stage.addEventListener('pointerleave',()=>{if(!drag)show()});
+
+/* light follows the pointer */
+const grads=[...document.querySelectorAll('.lit-grad')];
+let lightQueued=false;
+addEventListener('pointermove',e=>{
+  S.mx=e.clientX/innerWidth*2-1; S.my=e.clientY/innerHeight*2-1;
+  if(lightQueued) return; lightQueued=true;
+  requestAnimationFrame(()=>{
+    const a=(Math.atan2(S.my,S.mx)/D-45)*.6;
+    grads.forEach(g=>g.setAttribute('gradientTransform',`rotate(${a.toFixed(1)} .5 .5)`));
+    lightQueued=false;
+  });
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'){pinned=null;show()}});
+
+/* ---------- springs, drawn fresh ---------- */
+function drawSpring(){
+  const w=S.power/48; let d='';
+  const N=520;
+  for(let i=0;i<=N;i++){
+    const s=i/N;
+    /* wound: coils hug the arbor. run down: coils press against the drum wall */
+    const loose=24+100*Math.pow(s,.16), tight=24+100*Math.pow(s,3.2);
+    const r=loose+(tight-loose)*w;
+    const [x,y]=P(r,s*TAU*(9+w*3));
+    d+=(i?'L':'M')+x+' '+y;
+  }
+  spring.setAttribute('d',d);
+}
+function drawHair(theta){
+  let d=''; const N=300, turns=6.5, breathe=theta/(270*D);
+  for(let i=0;i<=N;i++){
+    const s=i/N;
+    const r=14+72*s+breathe*7*Math.sin(Math.PI*s);
+    const [x,y]=P(r,s*turns*TAU+theta*(1-s));
+    d+=(i?'L':'M')+x+' '+y;
+  }
+  hair.setAttribute('d',d);
+}
+
+/* ---------- loop ---------- */
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+/* only touch the DOM when a value changes, so still layers stay cached */
+const set=(n,k,v)=>{const c=n._c||(n._c={});if(c[k]!==v){c[k]=v;n.setAttribute(k,v)}};
+const rot=(a,deg)=>{const v=`rotate(${deg.toFixed(2)})`;set(a.rot,'transform',v);set(a.shRot,'transform',v)};
+const turn=(h,deg)=>{const v=`rotate(${deg.toFixed(2)})`;set(h.r,'transform',v);set(h.sr,'transform',v)};
+let last=performance.now(), infoClock=0, lastPower=-1;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  const running=S.power>0;
+  if(running){
+    const step=dt*S.speed;
+    S.t+=step;
+    S.power=Math.max(0,S.power-step/3600);
+    if(S.synced&&Math.abs(S.speed-1)<.02) S.t=localSeconds();   // stays honest after the tab sleeps
+  }
+  S.amp+=((running?190+80*Math.min(1,S.power/16):0)-S.amp)*Math.min(1,dt*(running?3:.7));
+
+  /* escapement: the train only moves while the fork lets a tooth go */
+  const u=S.t*8, k=Math.round(u), w=.09;
+  const steps=S.speed<=1.5 ? k-1+smooth((u-k+w)/(2*w)) : u;
+  const tq=steps/8;
+  S.phase=S.speed<=1.5 ? u*Math.PI : S.phase+dt*Math.PI*9.4;
+  const theta=S.amp*D*Math.sin(S.phase);
+  if(k!==S.lastBeat){ if(running&&S.speed<=1.5) tick(k&1?5200:4100,.35); S.lastBeat=k; }
+
+  rot(arbors.centre,tq*.1%360);
+  rot(arbors.barrel,-tq*.0125%360);
+  rot(arbors.third,-tq*.8%360);
+  rot(arbors.fourth,tq*6%360);
+  rot(arbors.escape,-steps*9%360);
+  set(barrelLid,'transform',`rotate(${(-tq*.0125%360).toFixed(2)})`);
+
+  const fork=S.speed<=1.5 ? Math.max(-1,Math.min(1,theta/(28*D))) : Math.sin(S.phase);
+  set(pallet,'transform',`rotate(${(palletBase+fork*7.5).toFixed(2)})`);
+  const blur=S.speed>1.5&&running;
+  balRots.forEach((g,i)=>{
+    const lag=blur?(2-i)*13:0;
+    g.setAttribute('transform',`rotate(${(theta/D-lag*Math.sign(Math.cos(S.phase))).toFixed(2)})`);
+    if(i<2) g.style.display=blur?'':'none';
+  });
+  drawHair(theta);
+
+  turn(minH,tq*.1%360);
+  turn(hourH,tq/120%360);
+  turn(secH,tq*6%360);
+  turn(resH,-120+S.power/48*240);
+  if(Math.abs(S.power-lastPower)>.05||S.dirty){drawSpring();lastPower=S.power;S.dirty=false}
+
+  S.crown+=(S.crownTo-S.crown)*Math.min(1,dt*14);
+  rot(crownWheel,S.crown%360);
+  [...knurl.children].forEach((l,i)=>{
+    const a=(i/12*TAU+S.crown*D)%TAU, y=(Math.sin(a)*44).toFixed(1);
+    set(l,'y1',y); set(l,'y2',y); set(l,'opacity',Math.max(0,Math.cos(a)).toFixed(2));
+  });
+
+  /* camera and exploded view */
+  const ease=reduce?1:Math.min(1,dt*7);
+  S.sep+=(S.sepTo-S.sep)*ease; S.rx+=(S.rxTo-S.rx)*ease; S.ry+=(S.ryTo-S.ry)*ease;
+  if(S.intro<1) S.intro=Math.min(1,S.intro+dt/2.6);
+  const size=rig.offsetWidth;
+  const hover=(drag||reduce)?0:1;
+  rig.style.transform=`translateY(${S.sep*size*.02}px) scale(${1-.3*S.sep}) rotateX(${S.rx-S.my*3*hover}deg) rotateY(${S.ry+S.mx*4*hover}deg) rotateZ(${-24*S.sep}deg)`;
+  layers.forEach((l,i)=>{
+    /* one assembly sequence on load: each layer settles in turn */
+    const q=smooth((S.intro*1.9-i*.15));
+    const z=(i-2.5)*(size*.0045+S.sep*size*.135)+(1-q)*size*.55;
+    l.style.transform=`translateZ(${z.toFixed(1)}px) rotate(${((1-q)*(i%2?50:-50)).toFixed(2)}deg)`;
+    l.style.opacity=Math.min(1,q*1.6);
+  });
+
+  if(now-infoClock>100){
+    infoClock=now;
+    $('iVal').textContent=info[current][2]();
+    if(current==='all') $('iText').textContent=running?info.all[1]:'The mainspring has run down. Press Wind, or scroll on the crown.';
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.calibre={state:S,wind,setSpeed,explode:setSep};
+console.log('%cCalibre 01','font:28px Didot,Georgia,serif;color:#c6a96e');
+console.log('Try calibre.explode(100), calibre.setSpeed(-95) or calibre.wind(48).');
+</script>
+</body>
+</html>
